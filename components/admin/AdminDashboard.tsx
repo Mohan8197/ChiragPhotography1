@@ -1676,14 +1676,16 @@ export function AdminDashboard() {
                           <button type="button" onClick={() => { setMediaGalleryId(""); setPendingGalleryMedia([]); }} className="self-start border border-[#ded8ce] px-3 py-2 text-xs">Close media ×</button>
                         </div>
 
-                        <div className="flex flex-col justify-between gap-3 border border-[#d8d0c4] bg-[#fbfaf7] p-4 sm:flex-row sm:items-center">
-                          <div>
-                            <div className="text-[10px] uppercase tracking-[.2em] text-[#9a8058]">AI photo discovery</div>
-                            <h4 className="mt-1 font-serif text-xl">Find My Photos</h4>
-                            <p className="mt-1 max-w-xl text-xs leading-5 text-[#827c72]">Let guests submit a selfie to find their event photos. The matching engine and secure face-data processing will be connected in the AI/storage phase.</p>
-                            <p className="mt-2 text-[10px] uppercase tracking-wider text-[#9a8058]">{aiDiscoveryEnabled ? "Enabled in this preview · AI engine not connected" : "Disabled in this preview"}</p>
+                        <div className="my-5 border-2 border-[#b99a62] bg-[#30251f] p-5 text-white shadow-md sm:p-6">
+                          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                            <div className="max-w-2xl">
+                              <div className="text-[10px] uppercase tracking-[.25em] text-[#d6bd8c]">New gallery feature · AI</div>
+                              <h4 className="mt-2 font-serif text-2xl sm:text-3xl">AI Photo Discovery</h4>
+                              <p className="mt-2 text-xs leading-5 text-[#e2d9ce]">Allow guests to find their event photographs using a selfie. This is a preview control only; AI matching and secure face-data processing will be connected in the storage phase.</p>
+                              <p className="mt-3 text-[10px] uppercase tracking-wider text-[#d6bd8c]">{aiDiscoveryEnabled ? "Preview enabled · AI matching not connected" : "Preview currently disabled"}</p>
+                            </div>
+                            <button type="button" onClick={() => setAiDiscoveryEnabled((value) => !value)} className="shrink-0 border border-[#d6bd8c] bg-[#d6bd8c] px-5 py-3 text-xs font-semibold uppercase tracking-[.12em] text-[#30251f] hover:bg-white">{aiDiscoveryEnabled ? "Disable AI preview" : "Enable AI Photo Discovery"}</button>
                           </div>
-                          <button type="button" onClick={() => setAiDiscoveryEnabled((value) => !value)} className={aiDiscoveryEnabled ? "border border-[#30251f] bg-[#30251f] px-4 py-3 text-xs text-white" : "border border-[#ded8ce] bg-white px-4 py-3 text-xs"}>{aiDiscoveryEnabled ? "Disable preview" : "Enable preview"}</button>
                         </div>
 
                         <div className="grid gap-3 sm:grid-cols-3">
