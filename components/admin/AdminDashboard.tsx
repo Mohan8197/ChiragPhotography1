@@ -75,6 +75,14 @@ type Assignment = {
   status: string;
 };
 
+type LocalGalleryMedia = {
+  id: string;
+  name: string;
+  kind: "photo" | "video";
+  dataUrl: string;
+  album: string;
+};
+
 const nav = [
   ["Overview", "◫"],
   ["Customers", "♙"],
@@ -213,6 +221,15 @@ export function AdminDashboard() {
   const [galleryPasswordEnabled, setGalleryPasswordEnabled] = useState(true);
   const [galleryAllowDownloads, setGalleryAllowDownloads] = useState(true);
   const [galleryNotice, setGalleryNotice] = useState("");
+  const [mediaGalleryId, setMediaGalleryId] = useState("");
+  const [galleryMedia, setGalleryMedia] = useState<LocalGalleryMedia[]>([]);
+  const [pendingGalleryMedia, setPendingGalleryMedia] = useState<LocalGalleryMedia[]>([]);
+  const [mediaAlbum, setMediaAlbum] = useState("Highlights");
+  const [newMediaAlbum, setNewMediaAlbum] = useState("");
+  const [mediaAlbumFilter, setMediaAlbumFilter] = useState("All");
+  const [mediaNotice, setMediaNotice] = useState("");
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const [mediaAlbums, setMediaAlbums] = useState(["Highlights", "Haldi", "Mehndi", "Sangeeth", "Wedding", "Reception"]);
   const [galleryItems, setGalleryItems] = useState([
     { id: "sample-1", title: "Prajwal Wedding", customer: "Prajwal", eventType: "Wedding", date: "2026-11-22", venue: "Bengaluru", status: "Published", photos: 248, videos: 12 },
     { id: "sample-2", title: "Rahul Engagement", customer: "Rahul", eventType: "Engagement", date: "2026-11-18", venue: "Bengaluru", status: "Draft", photos: 0, videos: 0 },
@@ -1624,6 +1641,7 @@ export function AdminDashboard() {
                             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#e6e1d8] pt-3 text-xs text-[#625b52]">
                               <span>{gallery.photos} photos · {gallery.videos} videos</span>
                               <div className="flex items-center gap-4">
+                                <button type="button" className="font-semibold text-[#625b52] hover:text-[#8b7658]" onClick={() => { setMediaGalleryId(gallery.id); setPendingGalleryMedia([]); setMediaNotice(""); setMediaAlbumFilter("All"); }}>Manage media</button>
                                 <button type="button" className="font-semibold text-[#625b52] hover:text-[#8b7658]" onClick={() => { setGallerySettings({ id: gallery.id, title: gallery.title, customer: gallery.customer }); setGalleryAccess("Private link"); setGalleryPasswordEnabled(true); setGalleryAllowDownloads(true); }}>Settings</button>
                                 <button type="button" className="font-semibold text-[#8b7658]" onClick={() => setGalleryPreview(gallery)}>Preview →</button>
                               </div>
@@ -1638,6 +1656,110 @@ export function AdminDashboard() {
                   <div className="border border-dashed border-[#cfc4b2] bg-[#f7f4ed] p-4 text-xs leading-5 text-[#827c72]">
                     Layout preview only: gallery records are held in this page's temporary browser state. Photo/video uploads, secure customer links, OTP access and download permissions are not connected yet.
                   </div>
+                  {mediaGalleryId && (() => {
+                    const selectedGallery = galleryItems.find((item) => item.id === mediaGalleryId);
+                    if (!selectedGallery) return null;
+                    const visibleMedia = galleryMedia.filter((item) => item.album === mediaAlbumFilter || mediaAlbumFilter === "All");
+                    return (
+                      <section className="space-y-5 border border-[#d8d0c4] bg-white p-4 sm:p-6">
+                        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                          <div>
+                            <div className="text-[10px] uppercase tracking-[.2em] text-[#9a8058]">Media workspace</div>
+                            <h3 className="mt-1 font-serif text-2xl">{selectedGallery.title}</h3>
+                            <p className="mt-1 text-xs text-[#827c72]">Add photographs and films, preview them, and organise them into albums</p>
+                          </div>
+                          <button type="button" onClick={() => { setMediaGalleryId(""); setPendingGalleryMedia([]); }} className="self-start border border-[#ded8ce] px-3 py-2 text-xs">Close media ×</button>
+                        </div>
+
+                        <div className="grid gap-3 sm:grid-cols-3">
+                          <div className="bg-[#f7f4ed] p-4"><div className="font-serif text-2xl">{galleryMedia.filter((m) => m.kind === "photo").length}</div><div className="text-[10px] uppercase tracking-wider text-[#827c72]">Photos added</div></div>
+                          <div className="bg-[#f7f4ed] p-4"><div className="font-serif text-2xl">{galleryMedia.filter((m) => m.kind === "video").length}</div><div className="text-[10px] uppercase tracking-wider text-[#827c72]">Videos added</div></div>
+                          <div className="bg-[#f7f4ed] p-4"><div className="font-serif text-2xl">{mediaAlbums.length}</div><div className="text-[10px] uppercase tracking-wider text-[#827c72]">Albums</div></div>
+                        </div>
+
+                        <div className="border border-dashed border-[#cfc4b2] bg-[#fbfaf7] p-4 sm:p-5">
+                          <label className="block text-sm font-medium">Choose photos and videos</label>
+                          <p className="mt-1 text-xs text-[#827c72]">Select multiple JPG, PNG, WebP or video files. Preview them below before adding.</p>
+                          <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" className={inputClass} disabled={mediaBusy} onChange={async (e) => {
+                            const files = Array.from(e.target.files || []);
+                            if (!files.length) return;
+                            setMediaBusy(true);
+                            setMediaNotice("");
+                            const readFile = (file: File) => new Promise<LocalGalleryMedia>((resolve, reject) => {
+                              const reader = new FileReader();
+                              reader.onload = () => resolve({ id: `media-${Date.now()}-${Math.random().toString(36).slice(2)}`, name: file.name, kind: file.type.startsWith("video/") ? "video" : "photo", dataUrl: String(reader.result || ""), album: mediaAlbum });
+                              reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+                              reader.readAsDataURL(file);
+                            });
+                            try {
+                              const loaded = await Promise.all(files.map(readFile));
+                              setPendingGalleryMedia((current) => [...current, ...loaded]);
+                              setMediaNotice(`${loaded.length} file(s) ready to preview. Select Add to gallery when ready.`);
+                            } catch {
+                              setMediaNotice("One or more files could not be previewed. Please try again.");
+                            } finally {
+                              setMediaBusy(false);
+                              e.target.value = "";
+                            }
+                          }} />
+                          <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end">
+                            <label className="flex-1 text-xs text-[#625b52]">Add to album
+                              <select className={inputClass} value={mediaAlbum} onChange={(e) => setMediaAlbum(e.target.value)}>{mediaAlbums.map((album) => <option key={album}>{album}</option>)}</select>
+                            </label>
+                            <div className="flex flex-1 gap-2">
+                              <input className={inputClass} value={newMediaAlbum} onChange={(e) => setNewMediaAlbum(e.target.value)} placeholder="New album name" aria-label="New album name" />
+                              <button type="button" className="border border-[#ded8ce] px-3 text-xs" onClick={() => { const name = newMediaAlbum.trim(); if (name && !mediaAlbums.includes(name)) { setMediaAlbums((current) => [...current, name]); setMediaAlbum(name); setNewMediaAlbum(""); } }}>Create album</button>
+                            </div>
+                          </div>
+                        </div>
+
+                        {pendingGalleryMedia.length > 0 && (
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between"><h4 className="font-serif text-xl">Ready to add</h4><span className="text-xs text-[#827c72]">{pendingGalleryMedia.length} selected</span></div>
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                              {pendingGalleryMedia.map((item) => (
+                                <div key={item.id} className="overflow-hidden border border-[#e6e1d8] bg-[#fbfaf7]">
+                                  {item.kind === "photo" ? <img src={item.dataUrl} alt={item.name} className="aspect-square w-full object-cover" /> : <video src={item.dataUrl} controls className="aspect-square w-full bg-[#211c19] object-contain" />}
+                                  <div className="p-2"><p className="truncate text-xs">{item.name}</p><p className="mt-1 text-[10px] uppercase tracking-wider text-[#9a8058]">{item.kind}</p><button type="button" onClick={() => setPendingGalleryMedia((current) => current.filter((m) => m.id !== item.id))} className="mt-2 text-xs text-red-700">Remove</button></div>
+                                </div>
+                              ))}
+                            </div>
+                            <button type="button" className={buttonClass} onClick={() => {
+                              const added = pendingGalleryMedia.map((item) => ({ ...item, album: mediaAlbum }));
+                              setGalleryMedia((current) => [...current, ...added]);
+                              setGalleryItems((current) => current.map((g) => g.id === mediaGalleryId ? { ...g, photos: g.photos + added.filter((m) => m.kind === "photo").length, videos: g.videos + added.filter((m) => m.kind === "video").length } : g));
+                              setPendingGalleryMedia([]);
+                              setMediaNotice("Media added to this temporary gallery preview. Files are not uploaded or saved.");
+                            }}>Add {pendingGalleryMedia.length} item(s) to gallery</button>
+                          </div>
+                        )}
+
+                        <div className="space-y-3">
+                          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                            <h4 className="font-serif text-xl">Gallery media</h4>
+                            <select aria-label="Filter media by album" className="border border-[#ded8ce] bg-white px-3 py-2 text-xs" value={mediaAlbumFilter} onChange={(e) => setMediaAlbumFilter(e.target.value)}>
+                              <option>All</option>{mediaAlbums.map((album) => <option key={album}>{album}</option>)}
+                            </select>
+                          </div>
+                          {visibleMedia.length ? (
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                              {visibleMedia.map((item) => (
+                                <div key={item.id} className="overflow-hidden border border-[#e6e1d8]">
+                                  {item.kind === "photo" ? <img src={item.dataUrl} alt={item.name} className="aspect-square w-full object-cover" /> : <video src={item.dataUrl} controls className="aspect-square w-full bg-[#211c19] object-contain" />}
+                                  <div className="p-2"><p className="truncate text-xs">{item.name}</p><p className="mt-1 text-[10px] text-[#827c72]">{item.album} · {item.kind}</p><button type="button" className="mt-2 text-xs text-red-700" onClick={() => {
+                                    setGalleryMedia((current) => current.filter((m) => m.id !== item.id));
+                                    setGalleryItems((current) => current.map((g) => g.id === mediaGalleryId ? { ...g, photos: Math.max(0, g.photos - (item.kind === "photo" ? 1 : 0)), videos: Math.max(0, g.videos - (item.kind === "video" ? 1 : 0)) } : g));
+                                  }}>Remove media</button></div>
+                                </div>
+                              ))}
+                            </div>
+                          ) : <p className="border border-dashed border-[#ded8ce] p-8 text-center text-sm text-[#827c72]">No media in this album yet. Choose files above to get started.</p>}
+                        </div>
+                        {mediaNotice && <p className="border border-[#d8d0c4] bg-[#f7f4ed] p-3 text-xs text-[#625b52]">{mediaNotice}</p>}
+                        <p className="text-[10px] leading-5 text-[#827c72]">Frontend prototype only: selected files stay in temporary page memory and are cleared when the page is refreshed. No NAS, cloud storage or database upload is performed.</p>
+                      </section>
+                    );
+                  })()}
                   {galleryNotice && <p className="border border-[#d8d0c4] bg-white p-3 text-sm text-[#625b52]">{galleryNotice}</p>}
                   {galleryPreview && (
                     <div className="overflow-hidden border border-[#d8d0c4] bg-[#fbfaf7] shadow-sm">
