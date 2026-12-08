@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AiPhotoDiscovery from "./AiPhotoDiscovery";
+import ClientPhotoSelection from "./ClientPhotoSelection";
 
 type GalleryPageProps = {
   params: Promise<{ slug: string }>;
@@ -11,15 +12,6 @@ export const metadata: Metadata = {
   description: "A private gallery preview by Chirag Photography.",
   robots: { index: false, follow: false },
 };
-
-const moments = [
-  { label: "The celebration", shape: "col-span-2 row-span-2 min-h-[300px]" },
-  { label: "Little details", shape: "min-h-[145px]" },
-  { label: "Together", shape: "min-h-[145px]" },
-  { label: "The ceremony", shape: "min-h-[145px]" },
-  { label: "Forever begins", shape: "min-h-[145px]" },
-  { label: "A joyful moment", shape: "col-span-2 min-h-[190px]" },
-];
 
 export default async function CustomerGalleryPage({ params }: GalleryPageProps) {
   const { slug } = await params;
@@ -55,15 +47,7 @@ export default async function CustomerGalleryPage({ params }: GalleryPageProps) 
           <p className="mx-auto max-w-xl text-sm leading-6 text-[#827c72]">Every photograph holds a memory. Explore the highlights from your celebration below.</p>
         </div>
 
-        <div className="grid auto-rows-[145px] grid-cols-2 gap-3 sm:auto-rows-[190px] sm:grid-cols-4 sm:gap-4">
-          {moments.map((moment, index) => (
-            <div key={moment.label} className={`group relative flex ${moment.shape} items-end overflow-hidden bg-gradient-to-br from-[#d8cbb7] via-[#b7a58c] to-[#756452] p-4 sm:p-5`}>
-              <div className="absolute inset-0 bg-[linear-gradient(145deg,transparent_15%,rgba(35,28,22,.42))] transition duration-500 group-hover:scale-105" />
-              <span className="relative text-[10px] uppercase tracking-[.18em] text-white/90">{moment.label}</span>
-              <span className="absolute right-4 top-4 font-serif text-2xl text-white/70">0{index + 1}</span>
-            </div>
-          ))}
-        </div>
+        <ClientPhotoSelection />
 
         <div className="mt-12 flex flex-col items-center border-y border-[#ded6c9] py-8 text-center">
           <p className="font-serif text-2xl">Thank you for being part of our story.</p>
