@@ -1695,9 +1695,9 @@ export function AdminDashboard() {
                         </div>
 
                         <div className="border border-dashed border-[#cfc4b2] bg-[#fbfaf7] p-4 sm:p-5">
-                          <label className="block text-sm font-medium">Choose photos and videos</label>
-                          <p className="mt-1 text-xs text-[#827c72]">Select multiple JPG, PNG, WebP or video files. Preview them below before adding.</p>
-                          <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" className={inputClass} disabled={mediaBusy} onChange={async (e) => {
+                          <div className="mb-2 flex flex-wrap items-center gap-2"><label className="block text-sm font-medium">Camera capture & media upload</label><span className="border border-[#d6bd8c] bg-[#f7f4ed] px-2 py-1 text-[9px] uppercase tracking-wider text-[#8b7658]">Mobile camera ready</span></div>
+                          <p className="mt-1 text-xs leading-5 text-[#827c72]">On a phone, use the camera option to capture a new photo directly, or choose existing photos and videos. Files appear in the preview before you add them to this gallery.</p>
+                          <input type="file" multiple capture="environment" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" className={inputClass} disabled={mediaBusy} onChange={async (e) => {
                             const files = Array.from(e.target.files || []);
                             if (!files.length) return;
                             setMediaBusy(true);
@@ -1831,7 +1831,7 @@ export function AdminDashboard() {
                           ) : <p className="border border-dashed border-[#ded8ce] p-8 text-center text-sm text-[#827c72]">No media in this album yet. Choose files above to get started.</p>}
                         </div>
                         {mediaNotice && <p className="border border-[#d8d0c4] bg-[#f7f4ed] p-3 text-xs text-[#625b52]">{mediaNotice}</p>}
-                        <p className="text-[10px] leading-5 text-[#827c72]">Frontend prototype only: selected files stay in temporary page memory and are cleared when the page is refreshed. No NAS, cloud storage or database upload is performed.</p>
+                        <p className="text-[10px] leading-5 text-[#827c72]">Camera capture preview is available on supported mobile browsers. Files currently stay in temporary page memory and are cleared on refresh; persistent cloud/NAS upload and automatic camera-to-gallery sync are not connected yet.</p>
                       </section>
                     );
                   })()}
