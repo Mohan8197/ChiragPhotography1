@@ -1633,22 +1633,48 @@ export function AdminDashboard() {
                   </div>
                   {galleryNotice && <p className="border border-[#d8d0c4] bg-white p-3 text-sm text-[#625b52]">{galleryNotice}</p>}
                   {galleryPreview && (
-                    <div className="overflow-hidden border border-[#d8d0c4] bg-white">
-                      <div className="flex items-center justify-between bg-[#30251f] px-5 py-4 text-white">
-                        <div><div className="text-[10px] uppercase tracking-[.2em] text-[#d6bd8c]">Customer view preview</div><h3 className="mt-1 font-serif text-2xl">Chirag Photography</h3></div>
-                        <button type="button" onClick={() => setGalleryPreview(null)} className="border border-white/40 px-3 py-2 text-xs">Close preview ×</button>
-                      </div>
-                      <div className="mx-auto max-w-3xl p-5 text-center sm:p-8">
-                        <h4 className="font-serif text-3xl">{galleryPreview.title}</h4>
-                        <p className="mt-2 text-sm text-[#827c72]">A collection of moments, beautifully remembered</p>
-                        <p className="mt-5 font-serif text-xl">Welcome, {galleryPreview.customer}</p>
-                        <p className="mt-2 text-xs text-[#827c72]">{galleryPreview.eventType} · {galleryPreview.date} · {galleryPreview.venue || "Venue to be confirmed"}</p>
-                        <div className="mt-6 grid grid-cols-2 gap-3">
-                          <div className="bg-[#f7f4ed] p-4"><div className="font-serif text-2xl">{galleryPreview.photos}</div><div className="mt-1 text-[10px] uppercase tracking-wider text-[#827c72]">Photos</div></div>
-                          <div className="bg-[#f7f4ed] p-4"><div className="font-serif text-2xl">{galleryPreview.videos}</div><div className="mt-1 text-[10px] uppercase tracking-wider text-[#827c72]">Videos</div></div>
+                    <div className="overflow-hidden border border-[#d8d0c4] bg-[#fbfaf7] shadow-sm">
+                      <div className="flex flex-col gap-3 bg-[#30251f] px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <div className="text-[10px] uppercase tracking-[.22em] text-[#d6bd8c]">Customer gallery · Preview mode</div>
+                          <h3 className="mt-1 font-serif text-2xl tracking-wide">CHIRAG PHOTOGRAPHY</h3>
                         </div>
-                        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{[1,2,3,4].map((item) => <div key={item} className="flex aspect-square items-center justify-center bg-[#e9e4da] text-xs text-[#8b7658]">Photo preview</div>)}</div>
-                        <p className="mt-5 text-xs text-[#827c72]">Customer download and private access controls will be connected later.</p>
+                        <button type="button" onClick={() => setGalleryPreview(null)} className="self-start border border-white/40 px-3 py-2 text-xs transition hover:bg-white/10 sm:self-auto">Close preview ×</button>
+                      </div>
+                      <div className="relative overflow-hidden bg-[#211c19] px-5 py-16 text-center text-white sm:px-10 sm:py-24">
+                        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#806747]/35 via-[#30251f] to-[#211c19]" />
+                        <div className="relative mx-auto max-w-2xl">
+                          <div className="text-[10px] uppercase tracking-[.35em] text-[#d6bd8c]">{galleryPreview.eventType} · {galleryPreview.date}</div>
+                          <div className="mx-auto my-5 h-px w-16 bg-[#b99a62]" />
+                          <h4 className="font-serif text-4xl leading-tight sm:text-5xl">{galleryPreview.title}</h4>
+                          <p className="mt-5 text-sm tracking-wide text-[#e2d9ce]">A collection of moments, beautifully remembered.</p>
+                          <p className="mt-8 font-serif text-xl text-[#e7d4b1]">Welcome, {galleryPreview.customer}</p>
+                          <p className="mt-2 text-xs text-[#d2c7b8]">{galleryPreview.venue || "Venue to be confirmed"}</p>
+                        </div>
+                      </div>
+                      <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 sm:py-12">
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                          <div className="border border-[#e5dfd4] bg-white p-4 text-center"><div className="font-serif text-3xl text-[#30251f]">{galleryPreview.photos}</div><div className="mt-1 text-[10px] uppercase tracking-[.18em] text-[#827c72]">Photographs</div></div>
+                          <div className="border border-[#e5dfd4] bg-white p-4 text-center"><div className="font-serif text-3xl text-[#30251f]">{galleryPreview.videos}</div><div className="mt-1 text-[10px] uppercase tracking-[.18em] text-[#827c72]">Films</div></div>
+                          <div className="col-span-2 border border-[#e5dfd4] bg-white p-4 text-center sm:col-span-1"><div className="font-serif text-lg text-[#30251f]">{galleryPreview.status}</div><div className="mt-1 text-[10px] uppercase tracking-[.18em] text-[#827c72]">Gallery status</div></div>
+                        </div>
+                        <div className="mb-5 mt-10 text-center">
+                          <div className="text-[10px] uppercase tracking-[.25em] text-[#9a8058]">The collection</div>
+                          <h5 className="mt-2 font-serif text-3xl text-[#30251f]">Beautiful moments</h5>
+                          <p className="mt-2 text-xs text-[#827c72]">A little preview of the memories captured for you</p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                          {[1,2,3,4,5,6,7,8].map((item) => (
+                            <div key={item} className={item === 1 || item === 6 ? "flex aspect-[4/5] items-center justify-center bg-[#e9e4da] text-center text-[10px] uppercase tracking-wider text-[#8b7658] sm:col-span-2 sm:row-span-2" : "flex aspect-square items-center justify-center bg-[#e9e4da] text-center text-[10px] uppercase tracking-wider text-[#8b7658]"}>
+                              <span>Photo placeholder</span>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="mt-10 border-t border-[#ded6c9] pt-6 text-center">
+                          <div className="font-serif text-xl text-[#30251f]">Thank you for being part of our story.</div>
+                          <p className="mt-2 text-[10px] uppercase tracking-[.2em] text-[#9a8058]">Chirag Photography · Bengaluru</p>
+                          <p className="mt-4 text-xs text-[#827c72]">This is a design preview. Real photographs, video playback, downloads and private customer access will be connected in a later stage.</p>
+                        </div>
                       </div>
                     </div>
                   )}
