@@ -271,6 +271,13 @@
   html.has-cursor :is(input, textarea, select) {
     cursor: auto !important;
   }
+
+  /* Use the native cursor above admin pop-up dialogs. The custom cursor layer
+     sits below these dialogs, which otherwise makes the pointer disappear. */
+  html.has-cursor .admin-modal-overlay,
+  html.has-cursor .admin-modal-overlay * {
+    cursor: auto !important;
+  }
   .cursor-dot,
   .cursor-ring {
     position: fixed;
