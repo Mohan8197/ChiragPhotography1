@@ -419,7 +419,7 @@ export function AdminDashboard() {
     const phone = escapeHtml(customer.mobile || "—");
     const email = escapeHtml(customer.email || "—");
     const venueText = escapeHtml(quotationVenue.trim() || "To be confirmed");
-    const dateLabel = new Date(\`\${quotationDate}T12:00:00\`).toLocaleDateString("en-IN", {
+    const dateLabel = new Date(`${quotationDate}T12:00:00`).toLocaleDateString("en-IN", {
       day: "numeric", month: "long", year: "numeric",
     });
     const formattedAmount = money(amount);
@@ -431,15 +431,15 @@ export function AdminDashboard() {
       return `<article class="event-card"><div class="event-heading"><span class="event-index">${String(index + 1).padStart(2, "0")}</span><h3>${escapeHtml(event)}</h3></div><ul class="service-lines">${rows || "<li><span>No services selected</span></li>"}</ul></article>`;
     }).join("");
     const workImages = [1, 2, 3, 4, 5, 6].map((n) =>
-      \`<img src="/images/chirag-\${String(n).padStart(2, "0")}.jpg" alt="Chirag Photography portfolio image">\`
+      `<img src="/images/chirag-${String(n).padStart(2, "0")}.jpg" alt="Chirag Photography portfolio image">`
     ).join("");
     const popup = window.open("", "_blank", "width=1000,height=1100");
     if (!popup) {
       setError("Your browser blocked the quotation window. Allow pop-ups for this website and try again.");
       return;
     }
-    popup.document.write(\`<!doctype html><html lang="en"><head><meta charset="utf-8">
-      <title>Chirag Photography - \${name} - Quotation</title>
+    popup.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8">
+      <title>Chirag Photography - ${name} - Quotation</title>
       <style>
       @page{size:A4;margin:0}*{box-sizing:border-box}
       html,body{margin:0;padding:0;background:#ddd8cf;color:#302b26;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -507,8 +507,8 @@ export function AdminDashboard() {
         <div class="contact">1st Main, Swapna Layout, Abbigere, Bengaluru, Karnataka 560060<br>9036343493&nbsp; | &nbsp;9480549929&nbsp; | &nbsp;chiragphotography.co.in</div></div></header>
         <div class="eyebrow">A personalized photography proposal</div>
         <h2 class="headline">A celebration,<br>beautifully remembered.</h2>
-        <div class="muted">Prepared for \${name} &nbsp;•&nbsp; \${dateLabel}</div><hr class="rule">
-        <p class="hello">Hello \${name},</p>
+        <div class="muted">Prepared for ${name} &nbsp;•&nbsp; ${dateLabel}</div><hr class="rule">
+        <p class="hello">Hello ${name},</p>
         <p class="body-copy">Thank you for considering Chirag Photography for your special celebration. We are delighted to be part of your occasion. Our team is dedicated to capturing every moment with care, creativity and attention to detail — preserving your memories beautifully for years to come.</p>
         <p class="serif" style="font-size:15px;line-height:1.5;color:#5a4437">Established in 2015, Chirag Photography has become a premier choice for timeless wedding and event photography.</p>
         <p class="body-copy">Based on the event coverage you have selected, please find your personalized quotation and photography experience in the following pages.</p>
@@ -518,15 +518,15 @@ export function AdminDashboard() {
         <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>WELCOME&nbsp; | &nbsp;01</span></div>
       </section>
       <section class="page"><div class="topline"></div><div class="eyebrow">Chirag Photography / selected work</div><h2 class="section-title">A glimpse of our work</h2><hr class="rule">
-        <div class="portfolio-grid">\${workImages}</div><div class="caption">Selected portfolio photographs</div>
+        <div class="portfolio-grid">${workImages}</div><div class="caption">Selected portfolio photographs</div>
         <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>PORTFOLIO&nbsp; | &nbsp;02</span></div>
       </section>
       <section class="page"><div class="topline"></div><div class="eyebrow">01 / event-wise coverage</div><h2 class="section-title">Quotation summary</h2><hr class="rule">
         <p class="body-copy">Coverage plan prepared for the celebration details shared with us.</p>
-        <div class="client-strip"><div class="client-cell"><small>Prepared for</small><strong>\${name}</strong></div><div class="client-cell"><small>Quotation date</small><strong>\${dateLabel}</strong></div>
-        <div class="client-cell"><small>Contact number</small><strong>\${phone}</strong></div><div class="client-cell"><small>Venue</small><strong>\${venueText}</strong></div></div>
-        <div class="event-list">\${eventCards}</div>
-        <div class="amount-box"><div><small>Total quotation amount</small><span style="font-size:9px;color:#e4ddd1">As per selected event coverage</span></div><strong>\${formattedAmount}</strong></div>
+        <div class="client-strip"><div class="client-cell"><small>Prepared for</small><strong>${name}</strong></div><div class="client-cell"><small>Quotation date</small><strong>${dateLabel}</strong></div>
+        <div class="client-cell"><small>Contact number</small><strong>${phone}</strong></div><div class="client-cell"><small>Venue</small><strong>${venueText}</strong></div></div>
+        <div class="event-list">${eventCards}</div>
+        <div class="amount-box"><div><small>Total quotation amount</small><span style="font-size:9px;color:#e4ddd1">As per selected event coverage</span></div><strong>${formattedAmount}</strong></div>
         <div class="note-box">Production note<br>Drone coverage, where requested, is subject to venue permissions, local regulations and weather conditions.</div>
         <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>QUOTATION SUMMARY&nbsp; | &nbsp;03</span></div>
       </section>
@@ -550,7 +550,7 @@ export function AdminDashboard() {
         <div class="closing"><b>THANK YOU FOR CONSIDERING CHIRAG PHOTOGRAPHY</b>9036343493&nbsp; | &nbsp;9480549929&nbsp; | &nbsp;chiragphotography.co.in</div>
         <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>DELIVERABLES &amp; TERMS&nbsp; | &nbsp;04</span></div>
       </section>
-      <script>window.onload=()=>setTimeout(()=>window.print(),900);</script></body></html>\`);
+      <script>window.onload=()=>setTimeout(()=>window.print(),900);</script></body></html>`);
     popup.document.close();
     setError("");
   }
