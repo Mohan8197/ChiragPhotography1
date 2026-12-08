@@ -402,59 +402,139 @@ export function AdminDashboard() {
       setError("Choose a customer, enter a valid amount and select at least one event.");
       return;
     }
-
     const escapeHtml = (value: string) =>
       value.replace(/[&<>"']/g, (char) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
       })[char] ?? char);
-    const eventRows = quotationEvents.map((event, index) =>
-      `<tr><td>${String(index + 1).padStart(2, "0")}</td><td>${escapeHtml(event)}</td></tr>`
-    ).join("");
-    const formattedAmount = money(amount);
-    const dateLabel = new Date(`${quotationDate}T12:00:00`).toLocaleDateString("en-IN", {
+    const name = escapeHtml(customer.full_name);
+    const phone = escapeHtml(customer.mobile || "—");
+    const email = escapeHtml(customer.email || "—");
+    const venueText = escapeHtml(quotationVenue.trim() || "To be confirmed");
+    const dateLabel = new Date(\`\${quotationDate}T12:00:00\`).toLocaleDateString("en-IN", {
       day: "numeric", month: "long", year: "numeric",
     });
-    const popup = window.open("", "_blank", "width=900,height=1000");
+    const formattedAmount = money(amount);
+    const eventCards = quotationEvents.map((event, index) => \`
+      <article class="event-card"><div class="event-index">\${String(index + 1).padStart(2, "0")}</div>
+      <div><h3>\${escapeHtml(event)}</h3><p>Photography and cinematic coverage as discussed</p></div></article>\`).join("");
+    const workImages = [1, 2, 3, 4, 5, 6].map((n) =>
+      \`<img src="/images/chirag-\${String(n).padStart(2, "0")}.jpg" alt="Chirag Photography portfolio image">\`
+    ).join("");
+    const popup = window.open("", "_blank", "width=1000,height=1100");
     if (!popup) {
       setError("Your browser blocked the quotation window. Allow pop-ups for this website and try again.");
       return;
     }
-
-    popup.document.write(`<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Chirag Photography - Quotation</title>
-<style>
-@page{size:A4;margin:16mm}*{box-sizing:border-box}body{margin:0;color:#292722;background:#fff;font:13px/1.65 Arial,sans-serif}
-.top{height:7px;background:#705848;margin:-16mm -16mm 28px}.brand{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e7dfd3;padding-bottom:18px}
-.logo{font:30px Georgia,serif;color:#332c25}.logo em{color:#8b7658}.small{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#8b7658}
-.contact{text-align:right;font-size:10px;color:#6f685f;line-height:1.7}
-h1{font:34px Georgia,serif;margin:32px 0 4px;color:#302820}.subtitle{color:#8b7658;font-size:10px;letter-spacing:2px;text-transform:uppercase}
-.intro{margin:22px 0 28px;color:#5f5a52}.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 28px}
-.meta div{background:#f7f3ed;padding:13px 15px}.label{font-size:9px;text-transform:uppercase;letter-spacing:1.3px;color:#8b7658}.value{font-weight:600;margin-top:4px}
-h2{font:20px Georgia,serif;margin:28px 0 12px}table{width:100%;border-collapse:collapse}th{background:#705848;color:#fff;text-align:left;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:11px}
-td{padding:12px;border-bottom:1px solid #e8e1d7}td:first-child{width:48px;color:#9b886b}
-.total{margin:24px 0 25px;padding:18px 20px;background:#f7f3ed;display:flex;justify-content:space-between;align-items:center}
-.total strong{font:24px Georgia,serif;color:#705848}.note{color:#6f685f;font-size:11px}
-.signature{margin-top:48px;display:flex;justify-content:space-between}.signline{border-top:1px solid #b9ad9c;width:190px;padding-top:8px;font-size:10px;color:#6f685f}
-.footer{margin-top:55px;padding-top:14px;border-top:1px solid #e7dfd3;text-align:center;color:#8b7658;font-size:10px;letter-spacing:1px}
-@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style></head><body>
-<div class="top"></div><header class="brand"><div><div class="logo">Chirag <em>Photography</em></div><div class="small">Stories that stay forever</div></div>
-<div class="contact">1st Main, Swapna Layout, Abbigere,<br>Bengaluru, Karnataka 560060<br>9036343493 · 9480549929<br>chiragphotography.co.in</div></header>
-<div class="subtitle">Wedding &amp; Event Photography</div><h1>Photography Quotation</h1>
-<div class="intro">Thank you for considering <b>Chirag Photography</b> for your special celebration. We look forward to capturing the emotions, traditions, people and little details that make your occasion unforgettable. Our approach combines thoughtful traditional coverage, natural candid storytelling and cinematic filmmaking to create a collection you can cherish for years to come.</div>
-<div class="meta"><div><div class="label">Prepared for</div><div class="value">${escapeHtml(customer.full_name)}</div></div>
-<div><div class="label">Quotation date</div><div class="value">${dateLabel}</div></div>
-<div><div class="label">Contact number</div><div class="value">${escapeHtml(customer.mobile || "—")}</div></div>
-<div><div class="label">Email address</div><div class="value">${escapeHtml(customer.email || "—")}</div></div>
-</div>
-<h2>Selected event coverage</h2><table><thead><tr><th>No.</th><th>Event / Function</th></tr></thead><tbody>${eventRows}</tbody></table>
-${quotationVenue.trim() ? `<p class="note"><b>Venue:</b> ${escapeHtml(quotationVenue.trim())}</p>` : ""}
-<div class="total"><div><div class="label">Total quotation amount</div><div class="note">As per the selected event coverage listed above</div></div><strong>${formattedAmount}</strong></div>
-<h2>Our premium photography experience</h2><p class="note">• Traditional photography for key rituals, family portraits and important moments.<br>• Candid photography to preserve genuine expressions and spontaneous memories.<br>• Cinematic video storytelling with considered framing, music and professional editing.<br>• Carefully curated photographs and films, with album and digital deliverables as agreed for the selected package.</p>
-<p class="note">Final coverage schedule, deliverables and any special requirements will be confirmed with the client before the event. Drone coverage, where requested, is subject to venue permissions, local regulations and weather conditions.</p>
-<div class="signature"><div class="signline">Client acceptance / signature</div><div class="signline">For Chirag Photography</div></div>
-<div class="footer">CHIRAG PHOTOGRAPHY · MOMENTS · PEOPLE · STORIES</div>
-<script>window.onload=()=>setTimeout(()=>window.print(),350);</script></body></html>`);
+    popup.document.write(\`<!doctype html><html lang="en"><head><meta charset="utf-8">
+      <title>Chirag Photography - \${name} - Quotation</title>
+      <style>
+      @page{size:A4;margin:0}*{box-sizing:border-box}
+      html,body{margin:0;padding:0;background:#ddd8cf;color:#302b26;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .page{width:210mm;height:297mm;position:relative;overflow:hidden;margin:0 auto 12px;padding:16mm 16mm 18mm;background:#f7f4ed;page-break-after:always;break-after:page}
+      .page:last-child{page-break-after:auto;break-after:auto}
+      .topline{position:absolute;left:0;top:0;width:100%;height:3mm;background:#30251f}
+      .brand{margin:0 0 17mm;background:#30251f;color:#fff;padding:9mm;display:flex;align-items:center;gap:7mm;min-height:42mm}
+      .camera{width:27mm;height:24mm;border:1.2mm solid #b99a62;border-radius:5mm;position:relative;flex:none}
+      .camera:before{content:"";position:absolute;width:10mm;height:10mm;border:1mm solid #b99a62;border-radius:50%;left:7.5mm;top:5mm}
+      .camera:after{content:"";position:absolute;width:7mm;height:3mm;background:#b99a62;left:4mm;top:-3mm;border-radius:2mm}
+      .brand h1{font-size:23px;letter-spacing:1px;margin:0 0 4px;color:#fff}
+      .brand .sub{font-size:9px;letter-spacing:1.4px;color:#d7c9ad;text-transform:uppercase}
+      .brand .contact{font-size:8px;line-height:1.8;color:#e4ddd1;margin-top:7px}
+      .eyebrow{font-size:9px;font-weight:bold;letter-spacing:1.6px;text-transform:uppercase;color:#a78b56}
+      .headline{font-size:34px;line-height:1.12;margin:8px 0 9px;max-width:145mm}
+      .muted{color:#777067;font-size:11px;line-height:1.7}
+      .rule{border:0;border-top:1px solid #bca77f;margin:6mm 0}
+      .hello{font-size:12px;line-height:1.75;margin:8mm 0 4mm}
+      .serif{font-family:Georgia,'Times New Roman',serif}
+      .section-title{font-size:25px;margin:2mm 0 5mm}
+      .body-copy{font-size:10.5px;line-height:1.75;color:#49443e}
+      .feature-title{font-size:18px;margin:3mm 0}
+      .feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-top:7mm}
+      .feature{border-top:1px solid #c7b995;padding:4mm 1mm}
+      .feature b{font-size:9px;letter-spacing:1px;color:#9b8050;text-transform:uppercase}
+      .feature p{font-size:10px;line-height:1.6;margin:2mm 0;color:#5c554d}
+      .footer{position:absolute;left:16mm;right:16mm;bottom:8mm;border-top:1px solid #d5cfc3;padding-top:3mm;display:flex;justify-content:space-between;color:#777067;font-size:8px;letter-spacing:.5px}
+      .portfolio-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,48mm);gap:3mm;margin-top:20mm;background:#fff;padding:3mm;border-radius:4mm}
+      .portfolio-grid img{width:100%;height:100%;object-fit:cover;border-radius:1mm}
+      .portfolio-grid img:first-child{grid-row:span 2}
+      .portfolio-grid img:last-child{grid-column:span 2;height:45mm}
+      .caption{text-align:center;font-size:9px;color:#81796f;margin-top:4mm}
+      .client-strip{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:7mm 0}
+      .client-cell{background:#eee9df;padding:4mm 5mm}
+      .client-cell small{display:block;color:#9b8050;font-size:8px;letter-spacing:1.2px;text-transform:uppercase}
+      .client-cell strong{display:block;font-size:11px;margin-top:2mm;overflow-wrap:anywhere}
+      .event-list{display:grid;gap:4mm;margin-top:8mm}
+      .event-card{background:#fff;border-radius:3mm;padding:5mm;display:flex;align-items:center;gap:5mm;min-height:22mm;break-inside:avoid}
+      .event-index{background:#5a4437;color:#fff;border-radius:20px;padding:2.5mm 4mm;font-size:9px;min-width:17mm;text-align:center}
+      .event-card h3{font-size:12px;margin:0 0 2mm;text-transform:uppercase}
+      .event-card p{font-size:9px;color:#777067;margin:0}
+      .amount-box{background:#30251f;color:#fff;border-radius:3mm;padding:7mm;margin-top:8mm;display:flex;align-items:center;justify-content:space-between}
+      .amount-box small{display:block;color:#d7c9ad;text-transform:uppercase;letter-spacing:1.2px;font-size:8px}
+      .amount-box strong{font-family:Georgia,serif;font-size:24px;color:#e5d3aa}
+      .note-box{background:#5a4437;color:#fff;border-radius:3mm;padding:5mm;font-size:9px;line-height:1.6;margin-top:8mm}
+      .deliver-grid{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:8mm}
+      .deliver{background:#fff;border-radius:3mm;padding:5mm;min-height:35mm}
+      .deliver h3{font-size:9px;color:#a78b56;text-transform:uppercase;letter-spacing:1px;margin:0 0 3mm}
+      .deliver p{font-size:9px;line-height:1.7;margin:0;color:#5d574f}
+      .terms{margin-top:8mm}
+      .terms h3{font-size:17px;margin:0 0 4mm}
+      .terms ol{padding:0;list-style:none;counter-reset:terms;margin:0}
+      .terms li{counter-increment:terms;display:flex;gap:4mm;font-size:8.5px;line-height:1.55;color:#6c655d;margin:0 0 2mm}
+      .terms li:before{content:counter(terms,decimal-leading-zero);color:#a78b56;font-weight:bold}
+      .closing{position:absolute;left:16mm;right:16mm;bottom:18mm;background:#30251f;color:#fff;padding:7mm;border-radius:3mm}
+      .closing b{display:block;color:#d7c9ad;font-size:9px;letter-spacing:1px;margin-bottom:3mm}
+      @media screen{.page{box-shadow:0 5px 22px #777}}
+      @media print{html,body{background:#fff}.page{margin:0;box-shadow:none}}
+      </style></head><body>
+      <section class="page"><div class="topline"></div>
+        <header class="brand"><div class="camera"></div><div><h1>CHIRAG PHOTOGRAPHY</h1><div class="sub">Wedding Photography &amp; Cinematic Films</div>
+        <div class="contact">1st Main, Swapna Layout, Abbigere, Bengaluru, Karnataka 560060<br>9036343493&nbsp; | &nbsp;9480549929&nbsp; | &nbsp;chiragphotography.co.in</div></div></header>
+        <div class="eyebrow">A personalized photography proposal</div>
+        <h2 class="headline">A celebration,<br>beautifully remembered.</h2>
+        <div class="muted">Prepared for \${name} &nbsp;•&nbsp; \${dateLabel}</div><hr class="rule">
+        <p class="hello">Hello \${name},</p>
+        <p class="body-copy">Thank you for considering Chirag Photography for your special celebration. We are delighted to be part of your occasion. Our team is dedicated to capturing every moment with care, creativity and attention to detail — preserving your memories beautifully for years to come.</p>
+        <p class="serif" style="font-size:15px;line-height:1.5;color:#5a4437">Established in 2015, Chirag Photography has become a premier choice for timeless wedding and event photography.</p>
+        <p class="body-copy">Based on the event coverage you have selected, please find your personalized quotation and photography experience in the following pages.</p>
+        <div style="margin-top:9mm"><div class="eyebrow">The Chirag Photography experience</div><h3 class="feature-title">Every frame tells part of your story.</h3>
+        <p class="body-copy">We believe photography is about preserving joy, emotions, traditions and people. Our approach brings together elegant traditional photography, natural candid moments and cinematic films to tell the complete story of your day.</p>
+        <div class="feature-grid"><div class="feature"><b>Thoughtful coverage</b><p>Important rituals, family portraits and meaningful details.</p></div><div class="feature"><b>Creative storytelling</b><p>Natural candid moments and cinematic visual narratives.</p></div><div class="feature"><b>Careful delivery</b><p>Professionally curated photographs and films.</p></div><div class="feature"><b>Personal attention</b><p>A considered experience for you and your guests.</p></div></div></div>
+        <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>WELCOME&nbsp; | &nbsp;01</span></div>
+      </section>
+      <section class="page"><div class="topline"></div><div class="eyebrow">Chirag Photography / selected work</div><h2 class="section-title">A glimpse of our work</h2><hr class="rule">
+        <div class="portfolio-grid">\${workImages}</div><div class="caption">Selected portfolio photographs</div>
+        <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>PORTFOLIO&nbsp; | &nbsp;02</span></div>
+      </section>
+      <section class="page"><div class="topline"></div><div class="eyebrow">01 / event-wise coverage</div><h2 class="section-title">Quotation summary</h2><hr class="rule">
+        <p class="body-copy">Coverage plan prepared for the celebration details shared with us.</p>
+        <div class="client-strip"><div class="client-cell"><small>Prepared for</small><strong>\${name}</strong></div><div class="client-cell"><small>Quotation date</small><strong>\${dateLabel}</strong></div>
+        <div class="client-cell"><small>Contact number</small><strong>\${phone}</strong></div><div class="client-cell"><small>Venue</small><strong>\${venueText}</strong></div></div>
+        <div class="event-list">\${eventCards}</div>
+        <div class="amount-box"><div><small>Total quotation amount</small><span style="font-size:9px;color:#e4ddd1">As per selected event coverage</span></div><strong>\${formattedAmount}</strong></div>
+        <div class="note-box">Production note<br>Drone coverage, where requested, is subject to venue permissions, local regulations and weather conditions.</div>
+        <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>QUOTATION SUMMARY&nbsp; | &nbsp;03</span></div>
+      </section>
+      <section class="page"><div class="topline"></div><div class="eyebrow">02 / final photography output</div><h2 class="section-title">Your photography experience</h2><hr class="rule">
+        <div class="deliver-grid"><div class="deliver"><h3>Photography</h3><p>• Traditional photography for key rituals<br>• Candid photography for natural moments<br>• Edited digital photographs<br>• Family and group portraits</p></div>
+        <div class="deliver"><h3>Video &amp; cinematic</h3><p>• Professional event videography<br>• Cinematic highlight film<br>• Edited video deliverables as agreed<br>• Story-led visual coverage</p></div>
+        <div class="deliver"><h3>Additional output</h3><p>• Digital photo collection<br>• Albums and prints as agreed in the selected package<br>• Online delivery of final files</p></div>
+        <div class="deliver"><h3>Personalized coverage</h3><p>• Event-specific schedule planning<br>• Coordination for important moments<br>• Coverage aligned to your celebration</p></div></div>
+        <div class="terms"><h3>Terms &amp; conditions</h3><ol>
+          <li>Final deliverables and timelines will be confirmed before the event.</li>
+          <li>Client should share the detailed event schedule in advance.</li>
+          <li>Additional hours or services beyond the agreed coverage may incur extra charges.</li>
+          <li>Travel and conveyance charges may apply outside Bengaluru.</li>
+          <li>Drone coverage is subject to permissions, regulations and weather.</li>
+          <li>Payment schedule and booking confirmation will be mutually agreed.</li>
+          <li>Applicable taxes, if any, will be communicated before confirmation.</li>
+          <li>Album selection, design approval and printing timelines will be shared separately.</li>
+          <li>Any special requests should be discussed before the event.</li>
+          <li>This quotation is based on the selected event coverage and total amount shown.</li>
+        </ol></div>
+        <div class="closing"><b>THANK YOU FOR CONSIDERING CHIRAG PHOTOGRAPHY</b>9036343493&nbsp; | &nbsp;9480549929&nbsp; | &nbsp;chiragphotography.co.in</div>
+        <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>DELIVERABLES &amp; TERMS&nbsp; | &nbsp;04</span></div>
+      </section>
+      <script>window.onload=()=>setTimeout(()=>window.print(),900);</script></body></html>\`);
     popup.document.close();
     setError("");
   }
