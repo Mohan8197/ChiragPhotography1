@@ -530,22 +530,24 @@ export function AdminDashboard() {
         <div class="note-box">Production note<br>Drone coverage, where requested, is subject to venue permissions, local regulations and weather conditions.</div>
         <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>QUOTATION SUMMARY&nbsp; | &nbsp;03</span></div>
       </section>
-      <section class="page"><div class="topline"></div><div class="eyebrow">02 / final photography output</div><h2 class="section-title">Your photography experience</h2><hr class="rule">
-        <div class="deliver-grid"><div class="deliver"><h3>Photography</h3><p>• Traditional photography for key rituals<br>• Candid photography for natural moments<br>• Edited digital photographs<br>• Family and group portraits</p></div>
-        <div class="deliver"><h3>Video &amp; cinematic</h3><p>• Professional event videography<br>• Cinematic highlight film<br>• Edited video deliverables as agreed<br>• Story-led visual coverage</p></div>
-        <div class="deliver"><h3>Additional output</h3><p>• Digital photo collection<br>• Albums and prints as agreed in the selected package<br>• Online delivery of final files</p></div>
-        <div class="deliver"><h3>Personalized coverage</h3><p>• Event-specific schedule planning<br>• Coordination for important moments<br>• Coverage aligned to your celebration</p></div></div>
+      <section class="page"><div class="topline"></div><div class="eyebrow">02 / FINAL WEDDING OUTPUT</div><h2 class="section-title">Your wedding collection</h2><hr class="rule">
+        <div class="deliver-grid">
+          <div class="deliver"><h3>PHOTOGRAPHY</h3><p>• Photos soft copy<br>• Approximately 100 edited candid pictures<br>• 2 albums · 40 sheets each, approximately 250 photos per album</p></div>
+          <div class="deliver"><h3>VIDEO &amp; CINEMATIC</h3><p>• HD video output — 1080p<br>• 4K cinematic teaser · approximately 1 minute<br>• 1 cinematic film · approximately 4 minutes<br>• 4 reels<br>• 30 Instagram posts</p></div>
+          <div class="deliver"><h3>ADDITIONAL OUTPUT</h3><p>• 2 pen drives<br>• 2 photo frames — 12 × 18 inches</p></div>
+          <div class="deliver"><h3>PRE-WEDDING PHOTO SHOOT</h3><p>• Photo shoot from 6:00 AM to 3:00 PM on a half day</p></div>
+        </div>
         <div class="terms"><h3>Terms &amp; conditions</h3><ol>
-          <li>Final deliverables and timelines will be confirmed before the event.</li>
-          <li>Client should share the detailed event schedule in advance.</li>
-          <li>Additional hours or services beyond the agreed coverage may incur extra charges.</li>
-          <li>Travel and conveyance charges may apply outside Bengaluru.</li>
-          <li>Drone coverage is subject to permissions, regulations and weather.</li>
-          <li>Payment schedule and booking confirmation will be mutually agreed.</li>
-          <li>Applicable taxes, if any, will be communicated before confirmation.</li>
-          <li>Album selection, design approval and printing timelines will be shared separately.</li>
-          <li>Any special requests should be discussed before the event.</li>
-          <li>This quotation is based on the selected event coverage and total amount shown.</li>
+          <li>Soft copies of photos will be available within 10 working days from the event date.</li>
+          <li>Extra charges will be applicable for additional album sheets.</li>
+          <li>Clients must provide a detailed event list in advance.</li>
+          <li>Albums will be delivered within 20 days after photo selection.</li>
+          <li>Payment terms: 50% advance at booking, 40% on or before the next day of the event, and 10% before album printing.</li>
+          <li>Quote is not inclusive of GST; 18% GST will be charged on the agreed quote.</li>
+          <li>Travel and conveyance charges apply outside Bengaluru; well-maintained accommodation must be provided.</li>
+          <li>Additional charges may apply beyond the agreed schedule: morning to 2:30 PM; evening 4:00 PM to 11:00 PM.</li>
+          <li>Orders, including photo selection and album printing, must be finalized within 90 days post-event.</li>
+          <li>Client must provide their own hard disk to collect the data.</li>
         </ol></div>
         <div class="closing"><b>THANK YOU FOR CONSIDERING CHIRAG PHOTOGRAPHY</b>9036343493&nbsp; | &nbsp;9480549929&nbsp; | &nbsp;chiragphotography.co.in</div>
         <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>DELIVERABLES &amp; TERMS&nbsp; | &nbsp;04</span></div>
