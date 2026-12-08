@@ -132,6 +132,11 @@ export function AdminDashboard() {
 
   const [search, setSearch] = useState("");
   const [saving, setSaving] = useState(false);
+  const [quotationCustomer, setQuotationCustomer] = useState("");
+  const [quotationAmount, setQuotationAmount] = useState("");
+  const [quotationEvents, setQuotationEvents] = useState<string[]>([]);
+  const [quotationDate, setQuotationDate] = useState(today());
+  const [quotationVenue, setQuotationVenue] = useState("");
 
   const [customerForm, setCustomerForm] = useState(false);
   const [projectForm, setProjectForm] = useState(false);
@@ -388,6 +393,70 @@ export function AdminDashboard() {
     setAssignmentStaff("");
     setAssignmentRole("Photographer");
     setAssignmentPayment("");
+  }
+
+  function generateQuotation() {
+    const customer = customers.find((item) => item.id === quotationCustomer);
+    const amount = Number(quotationAmount);
+    if (!customer || !Number.isFinite(amount) || amount <= 0 || quotationEvents.length === 0) {
+      setError("Choose a customer, enter a valid amount and select at least one event.");
+      return;
+    }
+
+    const escapeHtml = (value: string) =>
+      value.replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      })[char] ?? char);
+    const eventRows = quotationEvents.map((event, index) =>
+      `<tr><td>${String(index + 1).padStart(2, "0")}</td><td>${escapeHtml(event)}</td></tr>`
+    ).join("");
+    const formattedAmount = money(amount);
+    const dateLabel = new Date(`${quotationDate}T12:00:00`).toLocaleDateString("en-IN", {
+      day: "numeric", month: "long", year: "numeric",
+    });
+    const popup = window.open("", "_blank", "width=900,height=1000");
+    if (!popup) {
+      setError("Your browser blocked the quotation window. Allow pop-ups for this website and try again.");
+      return;
+    }
+
+    popup.document.write(`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Chirag Photography - Quotation</title>
+<style>
+@page{size:A4;margin:16mm}*{box-sizing:border-box}body{margin:0;color:#292722;background:#fff;font:13px/1.65 Arial,sans-serif}
+.top{height:7px;background:#705848;margin:-16mm -16mm 28px}.brand{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e7dfd3;padding-bottom:18px}
+.logo{font:30px Georgia,serif;color:#332c25}.logo em{color:#8b7658}.small{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#8b7658}
+.contact{text-align:right;font-size:10px;color:#6f685f;line-height:1.7}
+h1{font:34px Georgia,serif;margin:32px 0 4px;color:#302820}.subtitle{color:#8b7658;font-size:10px;letter-spacing:2px;text-transform:uppercase}
+.intro{margin:22px 0 28px;color:#5f5a52}.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 28px}
+.meta div{background:#f7f3ed;padding:13px 15px}.label{font-size:9px;text-transform:uppercase;letter-spacing:1.3px;color:#8b7658}.value{font-weight:600;margin-top:4px}
+h2{font:20px Georgia,serif;margin:28px 0 12px}table{width:100%;border-collapse:collapse}th{background:#705848;color:#fff;text-align:left;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:11px}
+td{padding:12px;border-bottom:1px solid #e8e1d7}td:first-child{width:48px;color:#9b886b}
+.total{margin:24px 0 25px;padding:18px 20px;background:#f7f3ed;display:flex;justify-content:space-between;align-items:center}
+.total strong{font:24px Georgia,serif;color:#705848}.note{color:#6f685f;font-size:11px}
+.signature{margin-top:48px;display:flex;justify-content:space-between}.signline{border-top:1px solid #b9ad9c;width:190px;padding-top:8px;font-size:10px;color:#6f685f}
+.footer{margin-top:55px;padding-top:14px;border-top:1px solid #e7dfd3;text-align:center;color:#8b7658;font-size:10px;letter-spacing:1px}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="top"></div><header class="brand"><div><div class="logo">Chirag <em>Photography</em></div><div class="small">Stories that stay forever</div></div>
+<div class="contact">1st Main, Swapna Layout, Abbigere,<br>Bengaluru, Karnataka 560060<br>9036343493 · 9480549929<br>chiragphotography.co.in</div></header>
+<div class="subtitle">Wedding &amp; Event Photography</div><h1>Photography Quotation</h1>
+<div class="intro">Thank you for considering <b>Chirag Photography</b> for your special celebration. We look forward to capturing the emotions, traditions, people and little details that make your occasion unforgettable. Our approach combines thoughtful traditional coverage, natural candid storytelling and cinematic filmmaking to create a collection you can cherish for years to come.</div>
+<div class="meta"><div><div class="label">Prepared for</div><div class="value">${escapeHtml(customer.full_name)}</div></div>
+<div><div class="label">Quotation date</div><div class="value">${dateLabel}</div></div>
+<div><div class="label">Contact number</div><div class="value">${escapeHtml(customer.mobile || "—")}</div></div>
+<div><div class="label">Email address</div><div class="value">${escapeHtml(customer.email || "—")}</div></div>
+</div>
+<h2>Selected event coverage</h2><table><thead><tr><th>No.</th><th>Event / Function</th></tr></thead><tbody>${eventRows}</tbody></table>
+${quotationVenue.trim() ? `<p class="note"><b>Venue:</b> ${escapeHtml(quotationVenue.trim())}</p>` : ""}
+<div class="total"><div><div class="label">Total quotation amount</div><div class="note">As per the selected event coverage listed above</div></div><strong>${formattedAmount}</strong></div>
+<h2>Our premium photography experience</h2><p class="note">• Traditional photography for key rituals, family portraits and important moments.<br>• Candid photography to preserve genuine expressions and spontaneous memories.<br>• Cinematic video storytelling with considered framing, music and professional editing.<br>• Carefully curated photographs and films, with album and digital deliverables as agreed for the selected package.</p>
+<p class="note">Final coverage schedule, deliverables and any special requirements will be confirmed with the client before the event. Drone coverage, where requested, is subject to venue permissions, local regulations and weather conditions.</p>
+<div class="signature"><div class="signline">Client acceptance / signature</div><div class="signline">For Chirag Photography</div></div>
+<div class="footer">CHIRAG PHOTOGRAPHY · MOMENTS · PEOPLE · STORIES</div>
+<script>window.onload=()=>setTimeout(()=>window.print(),350);</script></body></html>`);
+    popup.document.close();
+    setError("");
   }
 
   async function saveCustomer(e: React.FormEvent<HTMLFormElement>) {
@@ -1023,46 +1092,69 @@ export function AdminDashboard() {
                 </section>
               )}
 
-              {(active === "Enquiries" || active === "Quotations") && (
+              {active === "Enquiries" && (
                 <section className="border border-[#e6e1d8] bg-white p-6">
-                  <h2 className="font-serif text-2xl">
-                    {active === "Enquiries" ? "Enquiry Tracker" : "Quotation Tracker"}
-                  </h2>
-                  <p className="mt-2 text-sm text-[#827c72]">
-                    {active === "Enquiries"
-                      ? "Projects with enquiry status appear here. Change the status when a quotation is prepared."
-                      : "Projects marked as quoted appear here. Update their status from Projects & Events."}
-                  </p>
+                  <h2 className="font-serif text-2xl">Enquiry Tracker</h2>
+                  <p className="mt-2 text-sm text-[#827c72]">Projects with enquiry status appear here. Change the status when a quotation is prepared.</p>
                   <div className="mt-5 overflow-x-auto">
                     <table className="w-full min-w-[650px] text-left text-sm">
-                      <thead>
-                        <tr className="border-b text-[#827c72]">
-                          <th className="p-3">Project</th>
-                          <th className="p-3">Customer</th>
-                          <th className="p-3">Package</th>
-                          <th className="p-3">Amount</th>
-                          <th className="p-3">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {projects
-                          .filter((p) =>
-                            active === "Enquiries"
-                              ? p.status === "enquiry"
-                              : p.status === "quoted"
-                          )
-                          .map((p) => (
-                            <tr key={p.id} className="border-b">
-                              <td className="p-3">{p.project_name}</td>
-                              <td className="p-3">{p.customer_name}</td>
-                              <td className="p-3">{p.package_name || "—"}</td>
-                              <td className="p-3">{money(p.total_amount)}</td>
-                              <td className="p-3">{p.status}</td>
-                            </tr>
-                          ))}
-                      </tbody>
+                      <thead><tr className="border-b text-[#827c72]"><th className="p-3">Project</th><th className="p-3">Customer</th><th className="p-3">Package</th><th className="p-3">Amount</th><th className="p-3">Status</th></tr></thead>
+                      <tbody>{projects.filter((p) => p.status === "enquiry").map((p) => <tr key={p.id} className="border-b"><td className="p-3">{p.project_name}</td><td className="p-3">{p.customer_name}</td><td className="p-3">{p.package_name || "—"}</td><td className="p-3">{money(p.total_amount)}</td><td className="p-3">{p.status}</td></tr>)}</tbody>
                     </table>
                   </div>
+                </section>
+              )}
+
+              {active === "Quotations" && (
+                <section className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,.9fr)]">
+                  <div className="border border-[#e6e1d8] bg-white p-6">
+                    <div className="text-[10px] uppercase tracking-[.2em] text-[#8b7658]">Chirag Photography · Studio documents</div>
+                    <h2 className="mt-2 font-serif text-3xl">Create a quotation</h2>
+                    <p className="mt-2 text-sm leading-6 text-[#827c72]">Choose a customer, select the functions to be covered and enter the agreed quotation amount. Your branded PDF will open ready to print or save.</p>
+                    <div className="mt-6 space-y-4">
+                      <Field label="Customer *">
+                        <select required className={inputClass} value={quotationCustomer} onChange={(e) => setQuotationCustomer(e.target.value)}>
+                          <option value="">Choose customer</option>
+                          {customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.full_name} — {customer.mobile}</option>)}
+                        </select>
+                      </Field>
+                      <Field label="Total quotation amount (₹) *">
+                        <input required type="number" min="1" step="1" className={inputClass} value={quotationAmount} onChange={(e) => setQuotationAmount(e.target.value)} placeholder="Enter total amount" />
+                      </Field>
+                      <Field label="Quotation date">
+                        <input type="date" className={inputClass} value={quotationDate} onChange={(e) => setQuotationDate(e.target.value)} />
+                      </Field>
+                      <Field label="Venue (optional)">
+                        <input className={inputClass} value={quotationVenue} onChange={(e) => setQuotationVenue(e.target.value)} placeholder="Enter event venue" />
+                      </Field>
+                      <div>
+                        <div className="text-sm">Select event coverage *</div>
+                        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          {["Haldi","Mehndi","Sangeeth","Engagement","Reception","Muhurtham","Wedding","Pre-wedding shoot","Birthday","Baby shower","Maternity","Naming ceremony","Corporate event","Other"].map((eventName) => (
+                            <label key={eventName} className="flex cursor-pointer items-center gap-3 border border-[#e5dfd5] px-3 py-3 text-sm hover:bg-[#f8f6f1]">
+                              <input type="checkbox" checked={quotationEvents.includes(eventName)} onChange={(e) => setQuotationEvents((current) => e.target.checked ? [...current, eventName] : current.filter((item) => item !== eventName))} className="h-4 w-4 accent-[#705848]" />
+                              {eventName}
+                            </label>
+                          ))}
+                        </div>
+                        <p className="mt-2 text-xs text-[#827c72]">{quotationEvents.length} event{quotationEvents.length === 1 ? "" : "s"} selected</p>
+                      </div>
+                      <button type="button" className={`${buttonClass} w-full py-4`} onClick={generateQuotation} disabled={!customers.length || !quotationCustomer || !quotationAmount || quotationEvents.length === 0}>
+                        Generate &amp; Download Quotation
+                      </button>
+                      {!customers.length && <p className="text-xs text-amber-700">Add a customer in the Customers section first.</p>}
+                    </div>
+                  </div>
+                  <aside className="h-fit border border-[#e6e1d8] bg-[#f1eee8] p-6">
+                    <div className="text-[10px] uppercase tracking-[.2em] text-[#8b7658]">PDF preview details</div>
+                    <h3 className="mt-2 font-serif text-2xl">Your quotation</h3>
+                    <div className="mt-5 space-y-4 text-sm">
+                      <div><div className="text-xs text-[#8b8378]">CUSTOMER</div><div className="mt-1 font-medium">{customers.find((c) => c.id === quotationCustomer)?.full_name || "Not selected"}</div></div>
+                      <div><div className="text-xs text-[#8b8378]">EVENTS</div><div className="mt-1">{quotationEvents.length ? quotationEvents.join(" · ") : "No events selected"}</div></div>
+                      <div><div className="text-xs text-[#8b8378]">TOTAL AMOUNT</div><div className="mt-1 font-serif text-2xl">{quotationAmount ? money(Number(quotationAmount)) : "—"}</div></div>
+                    </div>
+                    <div className="mt-6 border-t border-[#d8d0c4] pt-4 text-xs leading-5 text-[#827c72]">The PDF includes the customer contact details, selected event list, total amount, premium photography description and Chirag Photography contact information.</div>
+                  </aside>
                 </section>
               )}
 
