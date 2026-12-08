@@ -208,6 +208,10 @@ export function AdminDashboard() {
   const [galleryProjectId, setGalleryProjectId] = useState("");
   const [galleryCoverName, setGalleryCoverName] = useState("");
   const [galleryPreview, setGalleryPreview] = useState<{ title: string; customer: string; eventType: string; date: string; venue: string; status: string; photos: number; videos: number } | null>(null);
+  const [gallerySettings, setGallerySettings] = useState<{ id: string; title: string; customer: string } | null>(null);
+  const [galleryAccess, setGalleryAccess] = useState("Private link");
+  const [galleryPasswordEnabled, setGalleryPasswordEnabled] = useState(true);
+  const [galleryAllowDownloads, setGalleryAllowDownloads] = useState(true);
   const [galleryNotice, setGalleryNotice] = useState("");
   const [galleryItems, setGalleryItems] = useState([
     { id: "sample-1", title: "Prajwal Wedding", customer: "Prajwal", eventType: "Wedding", date: "2026-11-22", venue: "Bengaluru", status: "Published", photos: 248, videos: 12 },
@@ -1617,9 +1621,12 @@ export function AdminDashboard() {
                               <span className={gallery.status === "Published" ? "bg-[#e6eee5] px-2 py-1 text-[10px] text-[#456447]" : "bg-[#f2eadb] px-2 py-1 text-[10px] text-[#876b3e]"}>{gallery.status}</span>
                             </div>
                             <p className="mt-3 text-xs text-[#827c72]">{gallery.date} · {gallery.venue || "Venue not added"}</p>
-                            <div className="mt-4 flex items-center justify-between border-t border-[#e6e1d8] pt-3 text-xs text-[#625b52]">
+                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#e6e1d8] pt-3 text-xs text-[#625b52]">
                               <span>{gallery.photos} photos · {gallery.videos} videos</span>
-                              <button type="button" className="font-semibold text-[#8b7658]" onClick={() => setGalleryPreview(gallery)}>Preview →</button>
+                              <div className="flex items-center gap-4">
+                                <button type="button" className="font-semibold text-[#625b52] hover:text-[#8b7658]" onClick={() => { setGallerySettings({ id: gallery.id, title: gallery.title, customer: gallery.customer }); setGalleryAccess("Private link"); setGalleryPasswordEnabled(true); setGalleryAllowDownloads(true); }}>Settings</button>
+                                <button type="button" className="font-semibold text-[#8b7658]" onClick={() => setGalleryPreview(gallery)}>Preview →</button>
+                              </div>
                             </div>
                           </div>
                         </article>
@@ -1679,6 +1686,37 @@ export function AdminDashboard() {
                     </div>
                   )}
                 </section>
+              )}
+
+              {gallerySettings && (
+                <Modal title="Gallery access settings" onClose={() => setGallerySettings(null)}>
+                  <div className="space-y-5">
+                    <div>
+                      <div className="text-xs uppercase tracking-wider text-[#9a8058]">Gallery</div>
+                      <h3 className="mt-1 font-serif text-xl">{gallerySettings.title}</h3>
+                      <p className="mt-1 text-xs text-[#827c72]">Customer: {gallerySettings.customer}</p>
+                    </div>
+                    <Field label="Customer access">
+                      <select className={inputClass} value={galleryAccess} onChange={(e) => setGalleryAccess(e.target.value)}>
+                        <option>Private link</option>
+                        <option>Password protected</option>
+                        <option>Restricted customer login</option>
+                      </select>
+                    </Field>
+                    <div className="flex items-center justify-between border border-[#e6e1d8] bg-white p-4">
+                      <div><div className="text-sm font-medium">Password protection</div><p className="mt-1 text-xs text-[#827c72]">Require a password before viewing this gallery</p></div>
+                      <input aria-label="Enable password protection" type="checkbox" checked={galleryPasswordEnabled} onChange={(e) => setGalleryPasswordEnabled(e.target.checked)} className="h-4 w-4 accent-[#8b7658]" />
+                    </div>
+                    <div className="flex items-center justify-between border border-[#e6e1d8] bg-white p-4">
+                      <div><div className="text-sm font-medium">Allow downloads</div><p className="mt-1 text-xs text-[#827c72]">Let customers download gallery photos and videos</p></div>
+                      <input aria-label="Allow customer downloads" type="checkbox" checked={galleryAllowDownloads} onChange={(e) => setGalleryAllowDownloads(e.target.checked)} className="h-4 w-4 accent-[#8b7658]" />
+                    </div>
+                    <div className="border border-dashed border-[#cfc4b2] bg-[#f7f4ed] p-3 text-xs leading-5 text-[#827c72]">
+                      Design prototype only. These settings are not saved or enforced yet. Secure links, passwords and download permissions will be connected with the gallery storage stage.
+                    </div>
+                    <button type="button" className={buttonClass + " w-full"} onClick={() => { setGallerySettings(null); setGalleryNotice("Gallery access preferences previewed only. Settings are not saved yet."); }}>Save preview settings</button>
+                  </div>
+                </Modal>
               )}
 
               {galleryCreateOpen && (
