@@ -205,6 +205,9 @@ export function AdminDashboard() {
   const [galleryEventDate, setGalleryEventDate] = useState(today());
   const [galleryVenue, setGalleryVenue] = useState("");
   const [galleryStatus, setGalleryStatus] = useState("Draft");
+  const [galleryProjectId, setGalleryProjectId] = useState("");
+  const [galleryCoverName, setGalleryCoverName] = useState("");
+  const [galleryPreview, setGalleryPreview] = useState<{ title: string; customer: string; eventType: string; date: string; venue: string; status: string; photos: number; videos: number } | null>(null);
   const [galleryNotice, setGalleryNotice] = useState("");
   const [galleryItems, setGalleryItems] = useState([
     { id: "sample-1", title: "Prajwal Wedding", customer: "Prajwal", eventType: "Wedding", date: "2026-11-22", venue: "Bengaluru", status: "Published", photos: 248, videos: 12 },
@@ -1616,7 +1619,7 @@ export function AdminDashboard() {
                             <p className="mt-3 text-xs text-[#827c72]">{gallery.date} · {gallery.venue || "Venue not added"}</p>
                             <div className="mt-4 flex items-center justify-between border-t border-[#e6e1d8] pt-3 text-xs text-[#625b52]">
                               <span>{gallery.photos} photos · {gallery.videos} videos</span>
-                              <button type="button" className="font-semibold text-[#8b7658]" onClick={() => setGalleryNotice("Preview layout for " + gallery.title + " will be added in the next gallery step.")}>Preview →</button>
+                              <button type="button" className="font-semibold text-[#8b7658]" onClick={() => setGalleryPreview(gallery)}>Preview →</button>
                             </div>
                           </div>
                         </article>
@@ -1640,18 +1643,53 @@ export function AdminDashboard() {
                     const customer = galleryCustomer.trim();
                     if (!title || !customer) return;
                     setGalleryItems((current) => [{ id: "local-" + Date.now(), title, customer, eventType: galleryEventType, date: galleryEventDate, venue: galleryVenue.trim(), status: galleryStatus, photos: 0, videos: 0 }, ...current]);
-                    setGalleryTitle(""); setGalleryCustomer(""); setGalleryEventType("Wedding"); setGalleryEventDate(today()); setGalleryVenue(""); setGalleryStatus("Draft"); setGalleryCreateOpen(false);
+                    setGalleryTitle(""); setGalleryCustomer(""); setGalleryEventType("Wedding"); setGalleryEventDate(today()); setGalleryVenue(""); setGalleryStatus("Draft"); setGalleryProjectId(""); setGalleryCoverName(""); setGalleryCreateOpen(false);
                     setGalleryNotice("Gallery added to this temporary preview. It is not saved to the database.");
                   }}>
+                    <Field label="Link existing project (optional)"><select className={inputClass} value={galleryProjectId} onChange={(e) => {
+                      const id = e.target.value;
+                      setGalleryProjectId(id);
+                      const project = projects.find((item) => item.id === id);
+                      if (project) {
+                        setGalleryTitle(project.project_name);
+                        setGalleryCustomer(project.customer_name || "");
+                        setGalleryEventType(project.event_type || "Wedding");
+                      }
+                    }}><option value="">Create without linking a project</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.project_name} — {project.customer_name || "Customer"}</option>)}</select></Field>
                     <Field label="Gallery name *"><input required className={inputClass} value={galleryTitle} onChange={(e) => setGalleryTitle(e.target.value)} placeholder="Example: Ananya & Rahul Wedding" /></Field>
                     <Field label="Customer name *"><input required className={inputClass} value={galleryCustomer} onChange={(e) => setGalleryCustomer(e.target.value)} placeholder="Enter customer name" /></Field>
                     <Field label="Event type"><select className={inputClass} value={galleryEventType} onChange={(e) => setGalleryEventType(e.target.value)}>{["Wedding","Engagement","Reception","Haldi","Mehndi","Sangeeth","Birthday","Baby shower","Pre-wedding","Corporate event","Other"].map((item) => <option key={item}>{item}</option>)}</select></Field>
                     <Field label="Event date"><input type="date" className={inputClass} value={galleryEventDate} onChange={(e) => setGalleryEventDate(e.target.value)} /></Field>
                     <Field label="Venue"><input className={inputClass} value={galleryVenue} onChange={(e) => setGalleryVenue(e.target.value)} placeholder="Enter venue" /></Field>
+                    <Field label="Cover image (visual selection only)"><input type="file" accept="image/*" className={inputClass} onChange={(e) => setGalleryCoverName(e.target.files?.[0]?.name || "")} /><span className="mt-1 block text-xs text-[#827c72]">{galleryCoverName || "No cover image selected"}. The file is not uploaded or saved.</span></Field>
                     <Field label="Initial status"><select className={inputClass} value={galleryStatus} onChange={(e) => setGalleryStatus(e.target.value)}><option>Draft</option><option>Published</option></select></Field>
-                    <p className="text-xs leading-5 text-[#827c72]">This creates a temporary gallery card only. No customer link or files will be uploaded.</p>
+                    <p className="text-xs leading-5 text-[#827c72]">This creates a temporary gallery card only. Project linking is for preview purposes; no database changes, file uploads or customer links are made.</p>
                     <button className={buttonClass + " w-full"} type="submit">Create gallery preview</button>
                   </form>
+                </Modal>
+              )}
+
+              {galleryPreview && (
+                <Modal title="Customer gallery preview" onClose={() => setGalleryPreview(null)}>
+                  <div className="overflow-hidden border border-[#e6e1d8] bg-white">
+                    <div className="bg-[#30251f] px-6 py-8 text-center text-white">
+                      <div className="text-[10px] uppercase tracking-[.25em] text-[#d6bd8c]">Chirag Photography</div>
+                      <h2 className="mt-3 font-serif text-3xl">{galleryPreview.title}</h2>
+                      <p className="mt-2 text-sm text-[#e5ded2]">A collection of moments, beautifully remembered</p>
+                    </div>
+                    <div className="p-5 text-center">
+                      <p className="font-serif text-xl">Welcome, {galleryPreview.customer}</p>
+                      <p className="mt-2 text-xs text-[#827c72]">{galleryPreview.eventType} · {galleryPreview.date} · {galleryPreview.venue || "Venue to be confirmed"}</p>
+                      <div className="mt-5 grid grid-cols-2 gap-3">
+                        <div className="bg-[#f7f4ed] p-4"><div className="font-serif text-2xl">{galleryPreview.photos}</div><div className="mt-1 text-[10px] uppercase tracking-wider text-[#827c72]">Photos</div></div>
+                        <div className="bg-[#f7f4ed] p-4"><div className="font-serif text-2xl">{galleryPreview.videos}</div><div className="mt-1 text-[10px] uppercase tracking-wider text-[#827c72]">Videos</div></div>
+                      </div>
+                      <div className="mt-5 grid grid-cols-2 gap-2">
+                        {[1,2,3,4].map((item) => <div key={item} className="flex aspect-square items-center justify-center bg-[#e9e4da] text-xs text-[#8b7658]">Photo preview</div>)}
+                      </div>
+                      <p className="mt-4 text-xs text-[#827c72]">Customer download and private access controls will be connected later.</p>
+                    </div>
+                  </div>
                 </Modal>
               )}
 
