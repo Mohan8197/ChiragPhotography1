@@ -423,9 +423,13 @@ export function AdminDashboard() {
       day: "numeric", month: "long", year: "numeric",
     });
     const formattedAmount = money(amount);
-    const eventCards = quotationEvents.map((event, index) => \`
-      <article class="event-card"><div class="event-index">\${String(index + 1).padStart(2, "0")}</div>
-      <div><h3>\${escapeHtml(event)}</h3><p>Photography and cinematic coverage as discussed</p></div></article>\`).join("");
+    const eventCards = quotationEvents.map((event, index) => {
+      const services = quotationServiceOptions
+        .map((service) => ({ name: service.name, qty: quotationServicesByEvent[event]?.[service.name] || "" }))
+        .filter((service) => Number(service.qty) > 0);
+      const rows = services.map((service) => `<li><span>${escapeHtml(service.name)}</span><b>${escapeHtml(service.qty)}</b></li>`).join("");
+      return `<article class="event-card"><div class="event-heading"><span class="event-index">${String(index + 1).padStart(2, "0")}</span><h3>${escapeHtml(event)}</h3></div><ul class="service-lines">${rows || "<li><span>No services selected</span></li>"}</ul></article>`;
+    }).join("");
     const workImages = [1, 2, 3, 4, 5, 6].map((n) =>
       \`<img src="/images/chirag-\${String(n).padStart(2, "0")}.jpg" alt="Chirag Photography portfolio image">\`
     ).join("");
