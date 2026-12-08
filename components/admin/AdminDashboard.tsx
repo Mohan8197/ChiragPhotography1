@@ -135,6 +135,15 @@ export function AdminDashboard() {
   const [quotationCustomer, setQuotationCustomer] = useState("");
   const [quotationAmount, setQuotationAmount] = useState("");
   const [quotationEvents, setQuotationEvents] = useState<string[]>([]);
+  const quotationServiceOptions = [
+    { name: "Conventional photography", defaultQty: "2" },
+    { name: "Conventional HD video", defaultQty: "2" },
+    { name: "Candid photography", defaultQty: "2" },
+    { name: "4K cinematic video", defaultQty: "2" },
+    { name: "Drone shoot", defaultQty: "1" },
+    { name: "6×8 size LED wall", defaultQty: "1" },
+  ];
+  const [quotationServicesByEvent, setQuotationServicesByEvent] = useState<Record<string, Record<string, string>>>({});
   const [quotationDate, setQuotationDate] = useState(today());
   const [quotationVenue, setQuotationVenue] = useState("");
 
@@ -464,10 +473,13 @@ export function AdminDashboard() {
       .client-cell small{display:block;color:#9b8050;font-size:8px;letter-spacing:1.2px;text-transform:uppercase}
       .client-cell strong{display:block;font-size:11px;margin-top:2mm;overflow-wrap:anywhere}
       .event-list{display:grid;gap:4mm;margin-top:8mm}
-      .event-card{background:#fff;border-radius:3mm;padding:5mm;display:flex;align-items:center;gap:5mm;min-height:22mm;break-inside:avoid}
+      .event-card{background:#fff;border-radius:3mm;padding:5mm 6mm;break-inside:avoid;margin-bottom:4mm}
+      .event-heading{display:flex;align-items:center;gap:4mm;margin-bottom:3mm}
       .event-index{background:#5a4437;color:#fff;border-radius:20px;padding:2.5mm 4mm;font-size:9px;min-width:17mm;text-align:center}
-      .event-card h3{font-size:12px;margin:0 0 2mm;text-transform:uppercase}
-      .event-card p{font-size:9px;color:#777067;margin:0}
+      .event-card h3{font-size:12px;margin:0;text-transform:uppercase}
+      .service-lines{list-style:none;padding:0;margin:0}
+      .service-lines li{display:flex;justify-content:space-between;gap:8mm;font-size:9px;line-height:1.65;color:#514b44}
+      .service-lines li b{min-width:8mm;text-align:right;color:#5a4437}
       .amount-box{background:#30251f;color:#fff;border-radius:3mm;padding:7mm;margin-top:8mm;display:flex;align-items:center;justify-content:space-between}
       .amount-box small{display:block;color:#d7c9ad;text-transform:uppercase;letter-spacing:1.2px;font-size:8px}
       .amount-box strong{font-family:Georgia,serif;font-size:24px;color:#e5d3aa}
@@ -1212,13 +1224,51 @@ export function AdminDashboard() {
                         <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                           {["Haldi","Mehndi","Sangeeth","Engagement","Reception","Muhurtham","Wedding","Pre-wedding shoot","Birthday","Baby shower","Maternity","Naming ceremony","Corporate event","Other"].map((eventName) => (
                             <label key={eventName} className="flex cursor-pointer items-center gap-3 border border-[#e5dfd5] px-3 py-3 text-sm hover:bg-[#f8f6f1]">
-                              <input type="checkbox" checked={quotationEvents.includes(eventName)} onChange={(e) => setQuotationEvents((current) => e.target.checked ? [...current, eventName] : current.filter((item) => item !== eventName))} className="h-4 w-4 accent-[#705848]" />
+                              <input type="checkbox" checked={quotationEvents.includes(eventName)} onChange={(e) => {
+                                if (e.target.checked) {
+                                  setQuotationEvents((current) => [...current, eventName]);
+                                  setQuotationServicesByEvent((current) => ({
+                                    ...current,
+                                    [eventName]: Object.fromEntries(quotationServiceOptions.map((service) => [service.name, service.defaultQty])),
+                                  }));
+                                } else {
+                                  setQuotationEvents((current) => current.filter((item) => item !== eventName));
+                                }
+                              }} className="h-4 w-4 accent-[#705848]" />
                               {eventName}
                             </label>
                           ))}
                         </div>
                         <p className="mt-2 text-xs text-[#827c72]">{quotationEvents.length} event{quotationEvents.length === 1 ? "" : "s"} selected</p>
                       </div>
+                      {quotationEvents.map((eventName) => (
+                        <div key={eventName} className="border border-[#dcd4c7] bg-[#faf8f3] p-4">
+                          <div className="font-serif text-lg">{eventName}</div>
+                          <p className="mt-1 text-xs text-[#827c72]">Choose the services required for this event and set the quantity. Untick anything you do not need.</p>
+                          <div className="mt-3 space-y-2">
+                            {quotationServiceOptions.map((service) => {
+                              const qty = quotationServicesByEvent[eventName]?.[service.name] || "";
+                              return (
+                                <div key={service.name} className="flex items-center justify-between gap-3 border-b border-[#e9e3d9] py-2 last:border-0">
+                                  <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-sm">
+                                    <input type="checkbox" checked={Boolean(qty)} onChange={(e) => setQuotationServicesByEvent((current) => ({
+                                      ...current,
+                                      [eventName]: { ...(current[eventName] || {}), [service.name]: e.target.checked ? service.defaultQty : "" },
+                                    }))} className="h-4 w-4 accent-[#705848]" />
+                                    <span>{service.name}</span>
+                                  </label>
+                                  {Boolean(qty) && (
+                                    <input aria-label={service.name + " quantity for " + eventName} type="number" min="1" max="99" value={qty} onChange={(e) => setQuotationServicesByEvent((current) => ({
+                                      ...current,
+                                      [eventName]: { ...(current[eventName] || {}), [service.name]: e.target.value },
+                                    }))} className="w-16 border border-[#d8d0c4] bg-white px-2 py-2 text-center text-sm" />
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
                       <button type="button" className={`${buttonClass} w-full py-4`} onClick={generateQuotation} disabled={!customers.length || !quotationCustomer || !quotationAmount || quotationEvents.length === 0}>
                         Generate &amp; Download Quotation
                       </button>
