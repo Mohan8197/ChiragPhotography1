@@ -1632,6 +1632,26 @@ export function AdminDashboard() {
                     Layout preview only: gallery records are held in this page's temporary browser state. Photo/video uploads, secure customer links, OTP access and download permissions are not connected yet.
                   </div>
                   {galleryNotice && <p className="border border-[#d8d0c4] bg-white p-3 text-sm text-[#625b52]">{galleryNotice}</p>}
+                  {galleryPreview && (
+                    <div className="overflow-hidden border border-[#d8d0c4] bg-white">
+                      <div className="flex items-center justify-between bg-[#30251f] px-5 py-4 text-white">
+                        <div><div className="text-[10px] uppercase tracking-[.2em] text-[#d6bd8c]">Customer view preview</div><h3 className="mt-1 font-serif text-2xl">Chirag Photography</h3></div>
+                        <button type="button" onClick={() => setGalleryPreview(null)} className="border border-white/40 px-3 py-2 text-xs">Close preview ×</button>
+                      </div>
+                      <div className="mx-auto max-w-3xl p-5 text-center sm:p-8">
+                        <h4 className="font-serif text-3xl">{galleryPreview.title}</h4>
+                        <p className="mt-2 text-sm text-[#827c72]">A collection of moments, beautifully remembered</p>
+                        <p className="mt-5 font-serif text-xl">Welcome, {galleryPreview.customer}</p>
+                        <p className="mt-2 text-xs text-[#827c72]">{galleryPreview.eventType} · {galleryPreview.date} · {galleryPreview.venue || "Venue to be confirmed"}</p>
+                        <div className="mt-6 grid grid-cols-2 gap-3">
+                          <div className="bg-[#f7f4ed] p-4"><div className="font-serif text-2xl">{galleryPreview.photos}</div><div className="mt-1 text-[10px] uppercase tracking-wider text-[#827c72]">Photos</div></div>
+                          <div className="bg-[#f7f4ed] p-4"><div className="font-serif text-2xl">{galleryPreview.videos}</div><div className="mt-1 text-[10px] uppercase tracking-wider text-[#827c72]">Videos</div></div>
+                        </div>
+                        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">{[1,2,3,4].map((item) => <div key={item} className="flex aspect-square items-center justify-center bg-[#e9e4da] text-xs text-[#8b7658]">Photo preview</div>)}</div>
+                        <p className="mt-5 text-xs text-[#827c72]">Customer download and private access controls will be connected later.</p>
+                      </div>
+                    </div>
+                  )}
                 </section>
               )}
 
@@ -1669,29 +1689,7 @@ export function AdminDashboard() {
                 </Modal>
               )}
 
-              {galleryPreview && (
-                <Modal title="Customer gallery preview" onClose={() => setGalleryPreview(null)}>
-                  <div className="overflow-hidden border border-[#e6e1d8] bg-white">
-                    <div className="bg-[#30251f] px-6 py-8 text-center text-white">
-                      <div className="text-[10px] uppercase tracking-[.25em] text-[#d6bd8c]">Chirag Photography</div>
-                      <h2 className="mt-3 font-serif text-3xl">{galleryPreview.title}</h2>
-                      <p className="mt-2 text-sm text-[#e5ded2]">A collection of moments, beautifully remembered</p>
-                    </div>
-                    <div className="p-5 text-center">
-                      <p className="font-serif text-xl">Welcome, {galleryPreview.customer}</p>
-                      <p className="mt-2 text-xs text-[#827c72]">{galleryPreview.eventType} · {galleryPreview.date} · {galleryPreview.venue || "Venue to be confirmed"}</p>
-                      <div className="mt-5 grid grid-cols-2 gap-3">
-                        <div className="bg-[#f7f4ed] p-4"><div className="font-serif text-2xl">{galleryPreview.photos}</div><div className="mt-1 text-[10px] uppercase tracking-wider text-[#827c72]">Photos</div></div>
-                        <div className="bg-[#f7f4ed] p-4"><div className="font-serif text-2xl">{galleryPreview.videos}</div><div className="mt-1 text-[10px] uppercase tracking-wider text-[#827c72]">Videos</div></div>
-                      </div>
-                      <div className="mt-5 grid grid-cols-2 gap-2">
-                        {[1,2,3,4].map((item) => <div key={item} className="flex aspect-square items-center justify-center bg-[#e9e4da] text-xs text-[#8b7658]">Photo preview</div>)}
-                      </div>
-                      <p className="mt-4 text-xs text-[#827c72]">Customer download and private access controls will be connected later.</p>
-                    </div>
-                  </div>
-                </Modal>
-              )}
+
 
               {active === "Settings" && (
                 <section className="border border-[#e6e1d8] bg-white p-6">
