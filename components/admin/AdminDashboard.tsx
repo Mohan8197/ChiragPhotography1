@@ -133,6 +133,7 @@ export function AdminDashboard() {
   const [search, setSearch] = useState("");
   const [saving, setSaving] = useState(false);
   const [quotationCustomer, setQuotationCustomer] = useState("");
+  const [quotationCustomerName, setQuotationCustomerName] = useState("");
   const [quotationAmount, setQuotationAmount] = useState("");
   const [quotationEvents, setQuotationEvents] = useState<string[]>([]);
   const quotationServiceOptions = [
@@ -405,19 +406,19 @@ export function AdminDashboard() {
   }
 
   function generateQuotation() {
-    const customer = customers.find((item) => item.id === quotationCustomer);
+    const customerName = quotationCustomerName.trim();
     const amount = Number(quotationAmount);
-    if (!customer || !Number.isFinite(amount) || amount <= 0 || quotationEvents.length === 0) {
-      setError("Choose a customer, enter a valid amount and select at least one event.");
+    if (!customerName || !Number.isFinite(amount) || amount <= 0 || quotationEvents.length === 0) {
+      setError("Enter the customer name, a valid amount and select at least one event.");
       return;
     }
     const escapeHtml = (value: string) =>
       value.replace(/[&<>"']/g, (char) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
       })[char] ?? char);
-    const name = escapeHtml(customer.full_name);
-    const phone = escapeHtml(customer.mobile || "—");
-    const email = escapeHtml(customer.email || "—");
+    const name = escapeHtml(customerName);
+    const phone = "—";
+    const email = "—";
     const venueText = escapeHtml(quotationVenue.trim() || "To be confirmed");
     const dateLabel = new Date(`${quotationDate}T12:00:00`).toLocaleDateString("en-IN", {
       day: "numeric", month: "long", year: "numeric",
@@ -1210,11 +1211,8 @@ export function AdminDashboard() {
                     <h2 className="mt-2 font-serif text-3xl">Create a quotation</h2>
                     <p className="mt-2 text-sm leading-6 text-[#827c72]">Choose a customer, select the functions to be covered and enter the agreed quotation amount. Your branded PDF will open ready to print or save.</p>
                     <div className="mt-6 space-y-4">
-                      <Field label="Customer *">
-                        <select required className={inputClass} value={quotationCustomer} onChange={(e) => setQuotationCustomer(e.target.value)}>
-                          <option value="">Choose customer</option>
-                          {customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.full_name} — {customer.mobile}</option>)}
-                        </select>
+                      <Field label="Customer name *">
+                        <input required type="text" className={inputClass} value={quotationCustomerName} onChange={(e) => setQuotationCustomerName(e.target.value)} placeholder="Enter customer name" />
                       </Field>
                       <Field label="Total quotation amount (₹) *">
                         <input required type="number" min="1" step="1" className={inputClass} value={quotationAmount} onChange={(e) => setQuotationAmount(e.target.value)} placeholder="Enter total amount" />
@@ -1275,17 +1273,17 @@ export function AdminDashboard() {
                           </div>
                         </div>
                       ))}
-                      <button type="button" className={`${buttonClass} w-full py-4`} onClick={generateQuotation} disabled={!customers.length || !quotationCustomer || !quotationAmount || quotationEvents.length === 0}>
+                      <button type="button" className={`${buttonClass} w-full py-4`} onClick={generateQuotation} disabled={!quotationCustomerName.trim() || !quotationAmount || quotationEvents.length === 0}>
                         Generate &amp; Download Quotation
                       </button>
-                      {!customers.length && <p className="text-xs text-amber-700">Add a customer in the Customers section first.</p>}
+                      <p className="text-xs text-[#827c72]">You can create the customer record later, after the quotation is accepted.</p>
                     </div>
                   </div>
                   <aside className="h-fit border border-[#e6e1d8] bg-[#f1eee8] p-6">
                     <div className="text-[10px] uppercase tracking-[.2em] text-[#8b7658]">PDF preview details</div>
                     <h3 className="mt-2 font-serif text-2xl">Your quotation</h3>
                     <div className="mt-5 space-y-4 text-sm">
-                      <div><div className="text-xs text-[#8b8378]">CUSTOMER</div><div className="mt-1 font-medium">{customers.find((c) => c.id === quotationCustomer)?.full_name || "Not selected"}</div></div>
+                      <div><div className="text-xs text-[#8b8378]">CUSTOMER</div><div className="mt-1 font-medium">{quotationCustomerName.trim() || "Not entered"}</div></div>
                       <div><div className="text-xs text-[#8b8378]">EVENTS</div><div className="mt-1">{quotationEvents.length ? quotationEvents.join(" · ") : "No events selected"}</div></div>
                       <div><div className="text-xs text-[#8b8378]">TOTAL AMOUNT</div><div className="mt-1 font-serif text-2xl">{quotationAmount ? money(Number(quotationAmount)) : "—"}</div></div>
                     </div>
