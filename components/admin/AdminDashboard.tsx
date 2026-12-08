@@ -2182,7 +2182,7 @@ function Modal({
   children: React.ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 z-[150] flex items-center justify-center overflow-y-auto bg-black/40 p-4">
+    <div className="admin-modal-overlay fixed inset-0 z-[150] flex items-center justify-center overflow-y-auto bg-black/40 p-4">
       <div className="my-6 w-full max-w-xl border border-[#e6e1d8] bg-[#fbfaf7] p-6 shadow-2xl">
         <div className="mb-5 flex items-center justify-between">
           <h2 className="font-serif text-2xl">{title}</h2>
