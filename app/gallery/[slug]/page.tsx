@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AiPhotoDiscovery from "./AiPhotoDiscovery";
 import ClientPhotoSelection from "./ClientPhotoSelection";
+import GalleryQrShare from "./GalleryQrShare";
 
 type GalleryPageProps = {
   params: Promise<{ slug: string }>;
@@ -48,6 +49,8 @@ export default async function CustomerGalleryPage({ params }: GalleryPageProps) 
         </div>
 
         <ClientPhotoSelection />
+
+        <GalleryQrShare />
 
         <div className="mt-12 flex flex-col items-center border-y border-[#ded6c9] py-8 text-center">
           <p className="font-serif text-2xl">Thank you for being part of our story.</p>
