@@ -222,6 +222,7 @@ export function AdminDashboard() {
   const [galleryAllowDownloads, setGalleryAllowDownloads] = useState(true);
   const [galleryNotice, setGalleryNotice] = useState("");
   const [mediaGalleryId, setMediaGalleryId] = useState("");
+  const [aiDiscoveryEnabled, setAiDiscoveryEnabled] = useState(false);
   const [galleryMedia, setGalleryMedia] = useState<LocalGalleryMedia[]>([]);
   const [pendingGalleryMedia, setPendingGalleryMedia] = useState<LocalGalleryMedia[]>([]);
   const [mediaAlbum, setMediaAlbum] = useState("Highlights");
@@ -1673,6 +1674,16 @@ export function AdminDashboard() {
                             <p className="mt-1 text-xs text-[#827c72]">Add photographs and films, preview them, and organise them into albums</p>
                           </div>
                           <button type="button" onClick={() => { setMediaGalleryId(""); setPendingGalleryMedia([]); }} className="self-start border border-[#ded8ce] px-3 py-2 text-xs">Close media ×</button>
+                        </div>
+
+                        <div className="flex flex-col justify-between gap-3 border border-[#d8d0c4] bg-[#fbfaf7] p-4 sm:flex-row sm:items-center">
+                          <div>
+                            <div className="text-[10px] uppercase tracking-[.2em] text-[#9a8058]">AI photo discovery</div>
+                            <h4 className="mt-1 font-serif text-xl">Find My Photos</h4>
+                            <p className="mt-1 max-w-xl text-xs leading-5 text-[#827c72]">Let guests submit a selfie to find their event photos. The matching engine and secure face-data processing will be connected in the AI/storage phase.</p>
+                            <p className="mt-2 text-[10px] uppercase tracking-wider text-[#9a8058]">{aiDiscoveryEnabled ? "Enabled in this preview · AI engine not connected" : "Disabled in this preview"}</p>
+                          </div>
+                          <button type="button" onClick={() => setAiDiscoveryEnabled((value) => !value)} className={aiDiscoveryEnabled ? "border border-[#30251f] bg-[#30251f] px-4 py-3 text-xs text-white" : "border border-[#ded8ce] bg-white px-4 py-3 text-xs"}>{aiDiscoveryEnabled ? "Disable preview" : "Enable preview"}</button>
                         </div>
 
                         <div className="grid gap-3 sm:grid-cols-3">
