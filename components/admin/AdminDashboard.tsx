@@ -230,6 +230,10 @@ export function AdminDashboard() {
   const [mediaNotice, setMediaNotice] = useState("");
   const [mediaBusy, setMediaBusy] = useState(false);
   const [mediaAlbums, setMediaAlbums] = useState(["Highlights", "Haldi", "Mehndi", "Sangeeth", "Wedding", "Reception"]);
+  const [selectedMediaIds, setSelectedMediaIds] = useState<string[]>([]);
+  const [albumRenameFrom, setAlbumRenameFrom] = useState("");
+  const [albumRenameTo, setAlbumRenameTo] = useState("");
+  const [bulkMoveAlbum, setBulkMoveAlbum] = useState("Highlights");
   const [galleryItems, setGalleryItems] = useState([
     { id: "sample-1", title: "Prajwal Wedding", customer: "Prajwal", eventType: "Wedding", date: "2026-11-22", venue: "Bengaluru", status: "Published", photos: 248, videos: 12 },
     { id: "sample-2", title: "Rahul Engagement", customer: "Rahul", eventType: "Engagement", date: "2026-11-18", venue: "Bengaluru", status: "Draft", photos: 0, videos: 0 },
@@ -1734,6 +1738,47 @@ export function AdminDashboard() {
                           </div>
                         )}
 
+                        <div className="space-y-3 border border-[#e6e1d8] bg-[#fbfaf7] p-4">
+                          <h4 className="font-serif text-xl">Manage albums</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {mediaAlbums.map((album) => (
+                              <div key={album} className="flex items-center gap-2 border border-[#ded8ce] bg-white px-3 py-2 text-xs">
+                                <span>{album}</span>
+                                <button type="button" aria-label={`Rename ${album}`} className="text-[#8b7658] underline" onClick={() => { setAlbumRenameFrom(album); setAlbumRenameTo(album); }}>Rename</button>
+                                {album !== "Highlights" && <button type="button" aria-label={`Delete ${album}`} className="text-red-700" onClick={() => {
+                                  setMediaAlbums((current) => current.filter((name) => name !== album));
+                                  setGalleryMedia((current) => current.map((item) => item.album === album ? { ...item, album: "Highlights" } : item));
+                                  setPendingGalleryMedia((current) => current.map((item) => item.album === album ? { ...item, album: "Highlights" } : item));
+                                  if (mediaAlbum === album) setMediaAlbum("Highlights");
+                                  if (mediaAlbumFilter === album) setMediaAlbumFilter("All");
+                                  setMediaNotice(`Album "${album}" deleted. Its media was moved to Highlights.`);
+                                }}>Delete</button>}
+                              </div>
+                            ))}
+                          </div>
+                          {albumRenameFrom && (
+                            <div className="flex flex-col gap-2 sm:flex-row">
+                              <input aria-label="New album name" className={inputClass + " mt-0 flex-1"} value={albumRenameTo} onChange={(e) => setAlbumRenameTo(e.target.value)} />
+                              <button type="button" className="border border-[#ded8ce] px-4 py-2 text-xs" onClick={() => {
+                                const next = albumRenameTo.trim();
+                                if (!next || (next !== albumRenameFrom && mediaAlbums.includes(next))) {
+                                  setMediaNotice("Enter a unique album name.");
+                                  return;
+                                }
+                                setMediaAlbums((current) => current.map((name) => name === albumRenameFrom ? next : name));
+                                setGalleryMedia((current) => current.map((item) => item.album === albumRenameFrom ? { ...item, album: next } : item));
+                                setPendingGalleryMedia((current) => current.map((item) => item.album === albumRenameFrom ? { ...item, album: next } : item));
+                                if (mediaAlbum === albumRenameFrom) setMediaAlbum(next);
+                                if (mediaAlbumFilter === albumRenameFrom) setMediaAlbumFilter(next);
+                                setAlbumRenameFrom("");
+                                setAlbumRenameTo("");
+                                setMediaNotice("Album renamed successfully in this temporary preview.");
+                              }}>Save name</button>
+                              <button type="button" className="px-3 py-2 text-xs text-[#827c72]" onClick={() => setAlbumRenameFrom("")}>Cancel</button>
+                            </div>
+                          )}
+                        </div>
+
                         <div className="space-y-3">
                           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                             <h4 className="font-serif text-xl">Gallery media</h4>
@@ -1741,10 +1786,27 @@ export function AdminDashboard() {
                               <option>All</option>{mediaAlbums.map((album) => <option key={album}>{album}</option>)}
                             </select>
                           </div>
+                          {visibleMedia.length > 0 && (
+                            <div className="flex flex-col gap-2 border border-[#e6e1d8] bg-[#fbfaf7] p-3 sm:flex-row sm:items-center">
+                              <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={visibleMedia.length > 0 && visibleMedia.every((item) => selectedMediaIds.includes(item.id))} onChange={(e) => setSelectedMediaIds((current) => e.target.checked ? Array.from(new Set([...current, ...visibleMedia.map((item) => item.id)])) : current.filter((id) => !visibleMedia.some((item) => item.id === id)))} /> Select all in this view</label>
+                              <span className="text-xs text-[#827c72]">{selectedMediaIds.filter((id) => visibleMedia.some((item) => item.id === id)).length} selected</span>
+                              <select aria-label="Move selected media to album" className="border border-[#ded8ce] bg-white px-3 py-2 text-xs" value={bulkMoveAlbum} onChange={(e) => setBulkMoveAlbum(e.target.value)}>{mediaAlbums.map((album) => <option key={album}>{album}</option>)}</select>
+                              <button type="button" disabled={!selectedMediaIds.some((id) => visibleMedia.some((item) => item.id === id))} className="border border-[#ded8ce] px-3 py-2 text-xs disabled:opacity-40" onClick={() => {
+                                const ids = new Set(selectedMediaIds);
+                                setGalleryMedia((current) => current.map((item) => ids.has(item.id) ? { ...item, album: bulkMoveAlbum } : item));
+                                setSelectedMediaIds([]);
+                                setMediaNotice("Selected media moved to the chosen album.");
+                              }}>Move selected</button>
+                            </div>
+                          )}
                           {visibleMedia.length ? (
                             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                               {visibleMedia.map((item) => (
                                 <div key={item.id} className="overflow-hidden border border-[#e6e1d8]">
+                                  <div className="flex items-center justify-between bg-[#fbfaf7] px-2 py-2 text-xs">
+                                    <label className="flex items-center gap-2"><input type="checkbox" checked={selectedMediaIds.includes(item.id)} onChange={(e) => setSelectedMediaIds((current) => e.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id))} /> Select</label>
+                                    <select aria-label={`Move ${item.name} to album`} className="max-w-[58%] border border-[#ded8ce] bg-white px-1 py-1 text-[10px]" value={item.album} onChange={(e) => setGalleryMedia((current) => current.map((media) => media.id === item.id ? { ...media, album: e.target.value } : media))}>{mediaAlbums.map((album) => <option key={album}>{album}</option>)}</select>
+                                  </div>
                                   {item.kind === "photo" ? <img src={item.dataUrl} alt={item.name} className="aspect-square w-full object-cover" /> : <video src={item.dataUrl} controls className="aspect-square w-full bg-[#211c19] object-contain" />}
                                   <div className="p-2"><p className="truncate text-xs">{item.name}</p><p className="mt-1 text-[10px] text-[#827c72]">{item.album} · {item.kind}</p><button type="button" className="mt-2 text-xs text-red-700" onClick={() => {
                                     setGalleryMedia((current) => current.filter((m) => m.id !== item.id));
