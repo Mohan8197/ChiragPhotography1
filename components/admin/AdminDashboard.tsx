@@ -196,6 +196,22 @@ export function AdminDashboard() {
   const [assignmentRole, setAssignmentRole] = useState("Photographer");
   const [assignmentPayment, setAssignmentPayment] = useState("");
 
+  const [gallerySearch, setGallerySearch] = useState("");
+  const [galleryFilter, setGalleryFilter] = useState("All");
+  const [galleryCreateOpen, setGalleryCreateOpen] = useState(false);
+  const [galleryTitle, setGalleryTitle] = useState("");
+  const [galleryCustomer, setGalleryCustomer] = useState("");
+  const [galleryEventType, setGalleryEventType] = useState("Wedding");
+  const [galleryEventDate, setGalleryEventDate] = useState(today());
+  const [galleryVenue, setGalleryVenue] = useState("");
+  const [galleryStatus, setGalleryStatus] = useState("Draft");
+  const [galleryNotice, setGalleryNotice] = useState("");
+  const [galleryItems, setGalleryItems] = useState([
+    { id: "sample-1", title: "Prajwal Wedding", customer: "Prajwal", eventType: "Wedding", date: "2026-11-22", venue: "Bengaluru", status: "Published", photos: 248, videos: 12 },
+    { id: "sample-2", title: "Rahul Engagement", customer: "Rahul", eventType: "Engagement", date: "2026-11-18", venue: "Bengaluru", status: "Draft", photos: 0, videos: 0 },
+    { id: "sample-3", title: "Kiran Haldi", customer: "Kiran", eventType: "Haldi", date: "2026-11-12", venue: "Bengaluru", status: "Published", photos: 186, videos: 8 },
+  ]);
+
   const loadData = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -1549,12 +1565,94 @@ export function AdminDashboard() {
               )}
 
               {active === "Galleries" && (
-                <section className="border border-[#e6e1d8] bg-white p-6">
-                  <h2 className="font-serif text-2xl">Client Galleries</h2>
-                  <p className="mt-3 text-sm leading-6 text-[#827c72]">
-                    Gallery management is not connected yet. Private photo uploads, customer OTP access, download permissions and secure sharing require a Supabase Storage bucket, storage policies and a customer-facing gallery page. No private gallery links are created by this dashboard yet.
-                  </p>
+                <section className="space-y-6">
+                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-[.2em] text-[#9a8058]">Studio workspace</div>
+                      <h2 className="mt-2 font-serif text-3xl">Customer Galleries</h2>
+                      <p className="mt-2 text-sm text-[#827c72]">Organise event collections and prepare customer gallery pages</p>
+                    </div>
+                    <button type="button" className={buttonClass} onClick={() => { setGalleryNotice(""); setGalleryCreateOpen(true); }}>+ Create gallery</button>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    {[
+                      ["Total galleries", galleryItems.length.toString(), "▧"],
+                      ["Published", galleryItems.filter((g) => g.status === "Published").length.toString(), "✓"],
+                      ["Drafts", galleryItems.filter((g) => g.status === "Draft").length.toString(), "◷"],
+                      ["Photos organised", galleryItems.reduce((sum, g) => sum + g.photos, 0).toLocaleString("en-IN"), "▦"],
+                    ].map(([label, value, symbol]) => (
+                      <div key={label} className="border border-[#e6e1d8] bg-white p-5">
+                        <div className="flex items-center justify-between text-[#9a8058]"><span className="text-xs">{label}</span><span className="text-xl">{symbol}</span></div>
+                        <div className="mt-3 font-serif text-3xl">{value}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="border border-[#e6e1d8] bg-white p-4 sm:p-5">
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                      <input className={inputClass + " mt-0 flex-1"} value={gallerySearch} onChange={(e) => setGallerySearch(e.target.value)} placeholder="Search by gallery, customer or venue..." />
+                      <div className="flex flex-wrap gap-2">
+                        {["All", "Published", "Draft"].map((filter) => (
+                          <button key={filter} type="button" onClick={() => setGalleryFilter(filter)} className={galleryFilter === filter ? "bg-[#292a25] px-4 py-2 text-xs text-white" : "border border-[#ded8ce] px-4 py-2 text-xs text-[#625b52]"}>{filter}</button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="mt-5 flex items-center justify-between">
+                      <h3 className="font-serif text-xl">Your galleries</h3>
+                      <span className="text-xs text-[#827c72]">{galleryItems.filter((g) => (galleryFilter === "All" || g.status === galleryFilter) && (g.title + g.customer + g.venue).toLowerCase().includes(gallerySearch.toLowerCase())).length} results</span>
+                    </div>
+                    <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                      {galleryItems.filter((g) => (galleryFilter === "All" || g.status === galleryFilter) && (g.title + g.customer + g.venue).toLowerCase().includes(gallerySearch.toLowerCase())).map((gallery) => (
+                        <article key={gallery.id} className="overflow-hidden border border-[#e6e1d8] bg-[#fbfaf7]">
+                          <div className="flex h-36 items-center justify-center bg-[#e9e4da]">
+                            <div className="text-center text-[#8b7658]"><div className="text-4xl">▧</div><div className="mt-2 text-[10px] uppercase tracking-[.2em]">Gallery cover</div></div>
+                          </div>
+                          <div className="p-4">
+                            <div className="flex items-start justify-between gap-2">
+                              <div><h4 className="font-serif text-xl">{gallery.title}</h4><p className="mt-1 text-xs text-[#827c72]">{gallery.customer} · {gallery.eventType}</p></div>
+                              <span className={gallery.status === "Published" ? "bg-[#e6eee5] px-2 py-1 text-[10px] text-[#456447]" : "bg-[#f2eadb] px-2 py-1 text-[10px] text-[#876b3e]"}>{gallery.status}</span>
+                            </div>
+                            <p className="mt-3 text-xs text-[#827c72]">{gallery.date} · {gallery.venue || "Venue not added"}</p>
+                            <div className="mt-4 flex items-center justify-between border-t border-[#e6e1d8] pt-3 text-xs text-[#625b52]">
+                              <span>{gallery.photos} photos · {gallery.videos} videos</span>
+                              <button type="button" className="font-semibold text-[#8b7658]" onClick={() => setGalleryNotice("Preview layout for " + gallery.title + " will be added in the next gallery step.")}>Preview →</button>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                      {!galleryItems.length && <p className="col-span-full py-8 text-center text-sm text-[#827c72]">No galleries created yet. Select Create gallery to begin.</p>}
+                    </div>
+                    {galleryItems.length > 0 && galleryItems.filter((g) => (galleryFilter === "All" || g.status === galleryFilter) && (g.title + g.customer + g.venue).toLowerCase().includes(gallerySearch.toLowerCase())).length === 0 && <p className="py-8 text-center text-sm text-[#827c72]">No galleries match your search.</p>}
+                  </div>
+                  <div className="border border-dashed border-[#cfc4b2] bg-[#f7f4ed] p-4 text-xs leading-5 text-[#827c72]">
+                    Layout preview only: gallery records are held in this page's temporary browser state. Photo/video uploads, secure customer links, OTP access and download permissions are not connected yet.
+                  </div>
+                  {galleryNotice && <p className="border border-[#d8d0c4] bg-white p-3 text-sm text-[#625b52]">{galleryNotice}</p>}
                 </section>
+              )}
+
+              {galleryCreateOpen && (
+                <Modal title="Create customer gallery" onClose={() => setGalleryCreateOpen(false)}>
+                  <form className="space-y-3" onSubmit={(e) => {
+                    e.preventDefault();
+                    const title = galleryTitle.trim();
+                    const customer = galleryCustomer.trim();
+                    if (!title || !customer) return;
+                    setGalleryItems((current) => [{ id: "local-" + Date.now(), title, customer, eventType: galleryEventType, date: galleryEventDate, venue: galleryVenue.trim(), status: galleryStatus, photos: 0, videos: 0 }, ...current]);
+                    setGalleryTitle(""); setGalleryCustomer(""); setGalleryEventType("Wedding"); setGalleryEventDate(today()); setGalleryVenue(""); setGalleryStatus("Draft"); setGalleryCreateOpen(false);
+                    setGalleryNotice("Gallery added to this temporary preview. It is not saved to the database.");
+                  }}>
+                    <Field label="Gallery name *"><input required className={inputClass} value={galleryTitle} onChange={(e) => setGalleryTitle(e.target.value)} placeholder="Example: Ananya & Rahul Wedding" /></Field>
+                    <Field label="Customer name *"><input required className={inputClass} value={galleryCustomer} onChange={(e) => setGalleryCustomer(e.target.value)} placeholder="Enter customer name" /></Field>
+                    <Field label="Event type"><select className={inputClass} value={galleryEventType} onChange={(e) => setGalleryEventType(e.target.value)}>{["Wedding","Engagement","Reception","Haldi","Mehndi","Sangeeth","Birthday","Baby shower","Pre-wedding","Corporate event","Other"].map((item) => <option key={item}>{item}</option>)}</select></Field>
+                    <Field label="Event date"><input type="date" className={inputClass} value={galleryEventDate} onChange={(e) => setGalleryEventDate(e.target.value)} /></Field>
+                    <Field label="Venue"><input className={inputClass} value={galleryVenue} onChange={(e) => setGalleryVenue(e.target.value)} placeholder="Enter venue" /></Field>
+                    <Field label="Initial status"><select className={inputClass} value={galleryStatus} onChange={(e) => setGalleryStatus(e.target.value)}><option>Draft</option><option>Published</option></select></Field>
+                    <p className="text-xs leading-5 text-[#827c72]">This creates a temporary gallery card only. No customer link or files will be uploaded.</p>
+                    <button className={buttonClass + " w-full"} type="submit">Create gallery preview</button>
+                  </form>
+                </Modal>
               )}
 
               {active === "Settings" && (
