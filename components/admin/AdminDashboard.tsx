@@ -137,10 +137,10 @@ export function AdminDashboard() {
   const [quotationAmount, setQuotationAmount] = useState("");
   const [quotationEvents, setQuotationEvents] = useState<string[]>([]);
   const quotationServiceOptions = [
-    { name: "Conventional photography", defaultQty: "2" },
-    { name: "Conventional HD video", defaultQty: "2" },
-    { name: "Candid photography", defaultQty: "2" },
-    { name: "4K cinematic video", defaultQty: "2" },
+    { name: "Conventional photography", defaultQty: "1" },
+    { name: "Conventional HD video", defaultQty: "1" },
+    { name: "Candid photography", defaultQty: "1" },
+    { name: "4K cinematic video", defaultQty: "1" },
     { name: "Drone shoot", defaultQty: "1" },
     { name: "6×8 size LED wall", defaultQty: "1" },
   ];
