@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AiPhotoDiscovery from "./AiPhotoDiscovery";
 
 type GalleryPageProps = {
   params: Promise<{ slug: string }>;
@@ -44,6 +45,8 @@ export default async function CustomerGalleryPage({ params }: GalleryPageProps) 
           <p className="mt-8 text-xs text-[#d2c7b8]">Wedding celebration · Bengaluru</p>
         </div>
       </section>
+
+      <AiPhotoDiscovery />
 
       <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
         <div className="mb-10 flex flex-col gap-4 text-center sm:mb-12">
