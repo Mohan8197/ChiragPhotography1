@@ -572,11 +572,17 @@ export function AdminDashboard() {
         <div class="client-strip"><div class="client-cell"><small>Prepared for</small><strong>${name}</strong></div><div class="client-cell"><small>Quotation date</small><strong>${dateLabel}</strong></div>
         <div class="client-cell"><small>Contact number</small><strong>${phone}</strong></div><div class="client-cell"><small>Venue</small><strong>${venueText}</strong></div></div>
         <div class="event-list">${eventCards}</div>
-        <div class="amount-box"><div><small>Total quotation amount</small><span style="font-size:9px;color:#e4ddd1">As per selected event coverage</span></div><strong>${formattedAmount}</strong></div>
-        <div class="note-box">Production note<br>Drone coverage, where requested, is subject to venue permissions, local regulations and weather conditions.</div>
-        <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>QUOTATION SUMMARY&nbsp; | &nbsp;03</span></div>
+        <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>EVENT COVERAGE&nbsp; | &nbsp;03</span></div>
       </section>
-      <section class="page"><div class="topline"></div><div class="eyebrow">02 / FINAL WEDDING OUTPUT</div><h2 class="section-title">Your wedding collection</h2><hr class="rule">
+      <section class="page"><div class="topline"></div><div class="eyebrow">02 / quotation investment</div><h2 class="section-title">Your photography investment</h2><hr class="rule">
+        <p class="body-copy">A complete quotation for the event coverage and services selected above.</p>
+        <div class="client-strip"><div class="client-cell"><small>Prepared for</small><strong>${name}</strong></div><div class="client-cell"><small>Venue</small><strong>${venueText}</strong></div></div>
+        <div class="amount-box" style="margin-top:18mm;padding:12mm"><div><small>Total quotation amount</small><span style="display:block;font-size:10px;color:#e4ddd1;margin-top:3mm">As per selected event coverage</span></div><strong style="font-size:30px;white-space:nowrap">${formattedAmount}</strong></div>
+        <div class="note-box">Production note<br>Drone coverage, where requested, is subject to venue permissions, local regulations and weather conditions.</div>
+        <div style="margin-top:18mm;padding:8mm;border:1px solid #c7b995;background:#fff"><div class="eyebrow">A note from our team</div><p class="serif" style="font-size:17px;line-height:1.6;color:#5a4437;margin:4mm 0 0">We look forward to capturing your celebration with care, creativity and attention to every meaningful detail.</p></div>
+        <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>INVESTMENT&nbsp; | &nbsp;04</span></div>
+      </section>
+      <section class="page"><div class="topline"></div><div class="eyebrow">03 / FINAL WEDDING OUTPUT</div><h2 class="section-title">Your wedding collection</h2><hr class="rule">
         <div class="deliver-grid">
           <div class="deliver"><h3>PHOTOGRAPHY</h3><p>• Photos soft copy<br>• Approximately 100 edited candid pictures<br>• 2 albums · 40 sheets each, approximately 250 photos per album</p></div>
           <div class="deliver"><h3>VIDEO &amp; CINEMATIC</h3><p>• HD video output — 1080p<br>• 4K cinematic teaser · approximately 1 minute<br>• 1 cinematic film · approximately 4 minutes<br>• 4 reels<br>• 30 Instagram posts</p></div>
@@ -596,7 +602,7 @@ export function AdminDashboard() {
           <li>Client must provide their own hard disk to collect the data.</li>
         </ol></div>
         <div class="closing"><b>THANK YOU FOR CONSIDERING CHIRAG PHOTOGRAPHY</b>9036343493&nbsp; | &nbsp;9480549929&nbsp; | &nbsp;chiragphotography.co.in</div>
-        <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>DELIVERABLES &amp; TERMS&nbsp; | &nbsp;04</span></div>
+        <div class="footer"><span>CHIRAG PHOTOGRAPHY&nbsp; • &nbsp;chiragphotography.co.in</span><span>DELIVERABLES &amp; TERMS&nbsp; | &nbsp;05</span></div>
       </section>
       <script>window.onload=()=>setTimeout(()=>window.print(),900);</script></body></html>`);
     popup.document.close();
