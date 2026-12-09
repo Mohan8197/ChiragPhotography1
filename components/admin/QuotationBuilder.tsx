@@ -190,14 +190,20 @@ export function QuotationBuilder({ customers }: { customers: Customer[] }) {
   ul { display:flex; flex-wrap:wrap; gap:7px 22px; margin:12px 0 0 42px; padding:0; list-style:none; }
   li { position:relative; color:#5e5952; font-size:9px; }
   li:before { content:""; position:absolute; left:-10px; top:4px; width:4px; height:4px; border-radius:50%; background:#477b78; }
-  .amount { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:20px; padding:16px 18px; background:#302820; color:#fff; }
+  .amount { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:20px; padding:16px 18px; background:#302820; color:#fff; break-inside:avoid; page-break-inside:avoid; -webkit-column-break-inside:avoid; }
+  .amount > div { min-width:0; }
+  .amount-value { white-space:nowrap; }
   .amount-label { color:#d7c29c; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; }
   .amount-value { font-family:Georgia,serif; font-size:23px; }
   .notes { margin-top:18px; padding:12px 14px; background:#f7f3ed; color:#655f57; font-size:9px; line-height:1.6; white-space:pre-wrap; }
   .closing { margin-top:25px; font-family:Georgia,serif; font-size:15px; }
   footer { margin-top:28px; padding-top:12px; border-top:1px solid #ded6ca; color:#81796f; font-size:8px; line-height:1.7; text-align:center; }
   .terms { margin-top:18px; color:#77716a; font-size:8px; line-height:1.6; }
-  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  @media print {
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .amount { break-inside:avoid !important; page-break-inside:avoid !important; }
+    .event, .detail, .notes, footer { break-inside:avoid; page-break-inside:avoid; }
+  }
 </style>
 </head>
 <body>
