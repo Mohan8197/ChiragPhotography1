@@ -3,6 +3,7 @@ import Link from "next/link";
 import AiPhotoDiscovery from "./AiPhotoDiscovery";
 import ClientPhotoSelection from "./ClientPhotoSelection";
 import GalleryQrShare from "./GalleryQrShare";
+import EventGallery from "./EventGallery";
 
 type GalleryPageProps = {
   params: Promise<{ slug: string }>;
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 
 export default async function CustomerGalleryPage({ params }: GalleryPageProps) {
   const { slug } = await params;
+  if (slug !== "demo") return <EventGallery slug={slug} />;
   const demoTitle = slug === "demo" ? "Ananya & Rahul" : "Your special moments";
   const isDemo = slug === "demo";
 
