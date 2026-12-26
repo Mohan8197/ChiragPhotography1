@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function AiPhotoDiscovery() {
+export default function AiPhotoDiscovery({ onMatch, privacyUrl }: { onMatch?: (selfie: string) => Promise<number>; privacyUrl?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [photoName, setPhotoName] = useState("");
@@ -10,6 +10,19 @@ export default function AiPhotoDiscovery() {
   const [consent, setConsent] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; };
+  }, []);
+  useEffect(() => {
+    if (cameraOpen && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      void videoRef.current.play().catch(() => setNotice("Camera preview could not start. Try choosing a photo instead."));
+    }
+  }, [cameraOpen]);
 
   useEffect(() => {
     return () => {
@@ -23,20 +36,19 @@ export default function AiPhotoDiscovery() {
       setNotice("Camera access is unavailable in this browser. Please use Choose a photo instead.");
       return;
     }
+    setOpening(true);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user" },
         audio: false,
       });
+      if (!alive.current) { stream.getTracks().forEach(track => track.stop()); return; }
+      streamRef.current?.getTracks().forEach(track => track.stop());
       streamRef.current = stream;
       setCameraOpen(true);
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
     } catch {
       setNotice("Camera permission was blocked or no camera was found. Allow camera access in your browser settings, then try again.");
-    }
+    } finally { setOpening(false); }
   };
 
   const closeCamera = () => {
@@ -52,8 +64,9 @@ export default function AiPhotoDiscovery() {
       return;
     }
     const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    const scale = Math.min(1, 800 / Math.max(video.videoWidth, video.videoHeight));
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
     const context = canvas.getContext("2d");
     if (!context) {
       setNotice("Could not capture the photo. Please try uploading an image instead.");
@@ -79,19 +92,27 @@ export default function AiPhotoDiscovery() {
 
       <div className="mx-auto mt-7 max-w-xl space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          <button type="button" onClick={openCamera} className="bg-[#30251f] px-5 py-3 text-xs uppercase tracking-[.12em] text-white">Open camera</button>
+          <button type="button" onClick={openCamera} disabled={opening || cameraOpen || busy} className="bg-[#30251f] px-5 py-3 text-xs uppercase tracking-[.12em] text-white">Open camera</button>
           <label className="cursor-pointer border border-[#ded8ce] bg-[#fbfaf7] px-5 py-3 text-center text-xs uppercase tracking-[.12em] text-[#30251f]">
             Choose a photo
             <input
               className="sr-only"
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              onChange={(event) => {
+              onChange={async (event) => {
                 const file = event.target.files?.[0];
                 if (!file) return;
-                setPhotoName(file.name);
-                setPhotoPreview(URL.createObjectURL(file));
-                setNotice("Photo selected on this device. It has not been uploaded.");
+                if (file.size > 20 * 1024 * 1024) { setNotice("Choose a photo under 20 MB."); return; }
+                const url = URL.createObjectURL(file);
+                try {
+                  const img = new Image(); img.src = url; await img.decode();
+                  const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+                  const canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
+                  const ctx = canvas.getContext("2d"); if (!ctx) throw new Error();
+                  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                  setPhotoName(file.name); setPhotoPreview(canvas.toDataURL("image/jpeg", 0.85));
+                  setNotice("Photo selected on this device. It has not been uploaded.");
+                } catch { setNotice("Could not read that image. Choose a different photo."); } finally { URL.revokeObjectURL(url); }
               }}
             />
           </label>
@@ -119,19 +140,25 @@ export default function AiPhotoDiscovery() {
 
         <label className="flex items-start gap-3 text-xs leading-5 text-[#625b52]">
           <input className="mt-1" type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-          <span>I agree to use this selfie for face matching within this event gallery. I understand it should be processed securely and deleted according to the gallery's privacy policy.</span>
+          <span>I consent to using my own selfie for face matching within this event. {onMatch && privacyUrl && <>The selfie and event previews are sent to the studio's matching provider. Read the <a className="underline" href={privacyUrl} target="_blank" rel="noreferrer">provider privacy policy</a>.</>}</span>
         </label>
 
         <button
           type="button"
-          disabled={!photoPreview || !consent}
-          onClick={() => setNotice("Your selfie is ready, but AI matching is not connected yet. Nothing has been uploaded or processed.")}
+          disabled={!photoPreview || !consent || busy}
+          onClick={async () => {
+            if (!onMatch) { setNotice("Your selfie is ready, but AI matching is not connected yet. Nothing has been uploaded or processed."); return; }
+            setBusy(true); setNotice("Searching this event…");
+            try { const count = await onMatch(photoPreview); setNotice(count + " possible matches. Review the photographs below."); setPhotoPreview(""); setPhotoName(""); setConsent(false); }
+            catch (error) { setNotice(error instanceof Error ? error.message : "Matching is unavailable."); }
+            finally { setBusy(false); }
+          }}
           className="w-full bg-[#30251f] px-5 py-3 text-xs uppercase tracking-[.16em] text-white disabled:cursor-not-allowed disabled:opacity-40"
         >
           Find my photos
         </button>
         {notice && <p role="status" className="border border-[#d8d0c4] bg-[#f7f4ed] p-3 text-center text-xs text-[#625b52]">{notice}</p>}
-        <p className="text-center text-[10px] leading-5 text-[#827c72]">Camera capture and local preview are active. AI face matching is not connected; your selfie is not uploaded or stored.</p>
+        <p className="text-center text-[10px] leading-5 text-[#827c72]">{onMatch ? "Your selfie is sent only when you consent and start matching. The studio must configure an approved matching provider; the app does not save selfies." : "Camera capture and local preview are active. AI face matching is not connected; your selfie is not uploaded or stored."}</p>
       </div>
     </section>
   );

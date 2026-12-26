@@ -1,66 +1,22 @@
 "use client";
-
-import { useEffect, useState } from "react";
-
-export default function GalleryQrShare() {
-  const [galleryUrl, setGalleryUrl] = useState("");
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    setGalleryUrl(window.location.href);
-  }, []);
-
-  const qrUrl = galleryUrl
-    ? `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&data=${encodeURIComponent(galleryUrl)}`
-    : "";
-
-  async function copyLink() {
-    if (!galleryUrl) return;
-    try {
-      await navigator.clipboard.writeText(galleryUrl);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setCopied(false);
-    }
-  }
-
-  return (
-    <section className="mx-auto mt-12 max-w-5xl border border-[#ded6c9] bg-[#fbfaf7] px-5 py-9 sm:px-8">
-      <div className="grid items-center gap-8 sm:grid-cols-[1fr_220px]">
-        <div>
-          <p className="text-[10px] uppercase tracking-[.25em] text-[#9a8058]">Share the memories</p>
-          <h2 className="mt-3 font-serif text-3xl">Your gallery, one scan away.</h2>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[#827c72]">Share this event gallery with family and friends. They can scan the QR code with their phone camera to open this gallery link.</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button type="button" onClick={copyLink} disabled={!galleryUrl} className="bg-[#30251f] px-5 py-3 text-xs uppercase tracking-[.12em] text-white disabled:opacity-50">
-              {copied ? "Link copied" : "Copy gallery link"}
-            </button>
-            <button type="button" onClick={() => window.print()} className="border border-[#cfc4b2] px-5 py-3 text-xs uppercase tracking-[.12em] text-[#30251f]">
-              Print QR card
-            </button>
-          </div>
-          <p className="mt-3 break-all text-[10px] text-[#9a9185]">{galleryUrl || "Preparing your gallery link…"}</p>
-        </div>
-        <div className="mx-auto w-full max-w-[220px] bg-white p-3 text-center shadow-sm print:shadow-none">
-          {qrUrl ? (
-            // QR code contains only this gallery's current URL.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={qrUrl} alt="QR code for this photo gallery" className="aspect-square w-full" />
-          ) : (
-            <div className="aspect-square animate-pulse bg-[#eee8de]" />
-          )}
-          <p className="mt-2 text-[9px] uppercase tracking-[.18em] text-[#9a8058]">Scan to view gallery</p>
-        </div>
-      </div>
-      <style jsx>{`
-        @media print {
-          body * { visibility: hidden !important; }
-          section, section * { visibility: visible !important; }
-          section { position: absolute; inset: 0; width: 100%; border: 0; }
-          button { display: none !important; }
-        }
-      `}</style>
-    </section>
-  );
+import { useEffect, useState } from 'react';
+import { galleryQr } from '@/lib/gallery/qr';
+export default function GalleryQrShare({slug}:{slug?:string}){
+ const [url,setUrl]=useState(''),[notice,setNotice]=useState('');
+ useEffect(()=>{setUrl(window.location.origin+(slug?'/gallery/'+slug:window.location.pathname))},[slug]);
+ let matrix:boolean[][]|null=null;try{if(url)matrix=galleryQr(url)}catch{}
+ const path=matrix?.map((row,y)=>row.map((on,x)=>on?'M'+(x+4)+' '+(y+4)+'h1v1h-1z':'').join('')).join('');
+ function download(){
+  if(!path)return;
+  const blob=new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" width="900" height="900"><rect width="45" height="45" fill="white"/><path d="'+path+'" fill="black"/></svg>'],{type:'image/svg+xml'});
+  const src=URL.createObjectURL(blob);const a=document.createElement('a');a.href=src;a.download='chirag-gallery-qr.svg';a.click();setTimeout(()=>URL.revokeObjectURL(src),2000);
+ }
+ return <section className="mt-8 grid items-center gap-6 border border-[#ded6c9] bg-[#fbfaf7] p-6 sm:grid-cols-[1fr_180px]">
+  <div><h2 className="font-serif text-2xl">Share the gallery</h2>
+   <p className="mt-2 text-sm text-[#827c72]">Guests scan the code or open the link, then enter the event password. Share the password separately.</p>
+   <div className="mt-4 flex flex-wrap gap-2"><button type="button" disabled={!url} onClick={async()=>{try{await navigator.clipboard.writeText(url);setNotice('Link copied.')}catch{setNotice('Copy the link below.')}}} className="border px-4 py-2 text-sm">Copy link</button><button type="button" disabled={!matrix} onClick={download} className="border px-4 py-2 text-sm">Save QR card</button></div>
+   <a href={url||undefined} className="mt-3 block break-all text-xs underline">{url}</a><p role="status" className="text-xs">{notice}</p>
+  </div>
+  {matrix?<svg viewBox="0 0 45 45" className="mx-auto w-full max-w-[180px] bg-white" shapeRendering="crispEdges" role="img" aria-label="Event gallery QR code"><rect width="45" height="45" fill="white"/><path d={path} fill="black"/></svg>:<p className="text-xs">QR unavailable for this URL. Share the link instead.</p>}
+ </section>
 }
